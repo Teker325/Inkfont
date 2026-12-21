@@ -510,7 +510,7 @@ class Store:
         return os.path.join(self.specimens_dir, sid)
 
     def create_specimen(self, name: str, pdf: str, map_json: str,
-                        previews: list[str]) -> dict:
+                        previews: list[str], groups: list[str] | None = None) -> dict:
         sid = new_id("spec")
         sdir = self.specimen_dir(sid)
         os.makedirs(os.path.join(sdir, "previews"), exist_ok=True)
@@ -521,12 +521,15 @@ class Store:
             dst = os.path.join(sdir, "previews", f"page_{idx:02d}.png")
             shutil.copyfile(src, dst)
             page_count += 1
+        map_data = read_json(map_json, {}) or {}
+        spec_groups = list(groups) if groups else list(map_data.get("groups") or [])
         meta = {
             "id": sid,
             "name": (name or "Прописи").strip(),
             "created": now_iso(),
             "pages": page_count,
             "chars": self._map_char_count(map_json),
+            "groups": spec_groups,
             "previews": [f"previews/page_{i:02d}.png" for i in range(1, page_count + 1)],
         }
         write_json(os.path.join(sdir, "meta.json"), meta)

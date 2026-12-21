@@ -371,6 +371,7 @@ class App:
             "capabilities": self.caps,
             "fonts": fonts,
             "specimens": specimens,
+            "specimen_groups": pipeline.SPECIMEN_GROUPS,
             "demo_broken": os.path.basename(demo) if demo else "",
             "defaults": {"x_height_mm": 4.0, "pitch_mm": 8.0, "lines": 23},
             "data_size": self.store.data_size(),
@@ -521,18 +522,23 @@ class App:
     # ------------------------------------------------------------------ specimens
     def job_specimen(self, job: Job, params: dict):
         name = (params.get("name") or "Прописи").strip()
+        raw_groups = params.get("groups")
+        if raw_groups is not None and not isinstance(raw_groups, list):
+            raise ValueError("groups должен быть списком")
+        groups = pipeline.normalize_specimen_groups(raw_groups)
+        est_pages = 1 + sum(g["pages"] for g in pipeline.SPECIMEN_GROUPS if g["id"] in groups)
         jdir = job.dir
         pdf = os.path.join(jdir, "specimen.pdf")
-        job.stage(5, "генерирую прописи (13 страниц)")
-        pipeline.make_specimen(pdf, log=job.log, cancel=job)
+        job.stage(5, f"генерирую прописи ({est_pages} стр.)")
+        pipeline.make_specimen(pdf, groups=groups, log=job.log, cancel=job)
         map_path = os.path.splitext(pdf)[0] + ".map.json"
         if not os.path.isfile(map_path):
             raise RuntimeError("прописи создались без карты страниц")
         job.stage(55, "рисую превью страниц")
         previews_dir = os.path.join(jdir, "previews")
-        previews = pipeline.render_pdf_pages(pdf, previews_dir, dpi=80, log=job.log)
+        previews = pipeline.render_pdf_pages(pdf, previews_dir, dpi=80, max_pages=40, log=job.log)
         job.stage(85, "сохраняю комплект")
-        meta = self.store.create_specimen(name, pdf, map_path, previews)
+        meta = self.store.create_specimen(name, pdf, map_path, previews, groups=groups)
         job.stage(100, "прописи готовы")
         return {"specimen": meta}
 

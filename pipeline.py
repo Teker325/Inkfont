@@ -281,13 +281,52 @@ def run_tool(tool: str, args: list[str], log=None, cancel=None,
 # --------------------------------------------------------------------------- specimen
 
 
-def make_specimen(pdf_path: str, log=None, cancel=None) -> None:
+SPECIMEN_GROUPS = [
+    {"id": "cyrillic", "title": "Кириллица", "sample": "А–Я, а–я, Ёё", "default": True, "chars": 66, "pages": 4},
+    {"id": "latin", "title": "Латиница (English)", "sample": "A–Z, a–z", "default": True, "chars": 52, "pages": 2},
+    {"id": "digits_punct", "title": "Цифры и базовая пунктуация", "sample": "0–9 . , ; : ! ? — «» % № + =", "default": True, "chars": 32, "pages": 2},
+    {"id": "ascii_ext", "title": "Скобки и знаки ASCII", "sample": "< > [ ] { } | _ ~ \\ @ # $ & ^ `", "default": False, "chars": 16, "pages": 1},
+    {"id": "greek", "title": "Греческий алфавит", "sample": "Α–Ω, α–ω (Δ Σ ρ φ π λ μ…)", "default": False, "chars": 48, "pages": 2},
+    {"id": "arrows", "title": "Стрелки (химия и схемы)", "sample": "→ ← ↑ ↓ ↔ ↕ ⇄ ⇆ ⇒ ⇐ ⇔ ↗ ↘", "default": False, "chars": 13, "pages": 1},
+    {"id": "superscripts", "title": "Верхние индексы", "sample": "⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁿ ᵐ ˣ", "default": False, "chars": 18, "pages": 1},
+    {"id": "subscripts", "title": "Нижние индексы", "sample": "₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ₊ ₋ ₐ ₑ ᵢ ₙ ₓ", "default": False, "chars": 20, "pages": 1},
+    {"id": "math", "title": "Математика и физика", "sample": "· × ÷ ± ≠ ≈ ≤ ≥ ∞ √ ∠ ° ½ ‖ ∂ ∫", "default": False, "chars": 19, "pages": 1},
+    {"id": "typography", "title": "Типографика и маркеры", "sample": "• ◦ ▪ § © ® ™ € ₽", "default": False, "chars": 9, "pages": 1},
+    {"id": "practice", "title": "Соединения, слова и текст", "sample": "4 листа практики (рус. связки)", "default": True, "chars": 0, "pages": 4},
+]
+SPECIMEN_GROUP_IDS = [g["id"] for g in SPECIMEN_GROUPS]
+DEFAULT_SPECIMEN_GROUPS = [g["id"] for g in SPECIMEN_GROUPS if g["default"]]
+
+
+def normalize_specimen_groups(groups: list[str] | None) -> list[str]:
+    if not groups:
+        return list(DEFAULT_SPECIMEN_GROUPS)
+    clean = [str(g).strip() for g in groups if str(g).strip()]
+    if "all" in clean:
+        return list(SPECIMEN_GROUP_IDS)
+    unknown = [g for g in clean if g not in SPECIMEN_GROUP_IDS]
+    if unknown:
+        raise ValueError(f"неизвестные группы символов: {', '.join(unknown)}")
+    chosen = [g for g in SPECIMEN_GROUP_IDS if g in set(clean)]
+    if not chosen:
+        raise ValueError("выберите хотя бы одну группу символов")
+    glyph_groups = [g for g in chosen if g != "practice"]
+    if not glyph_groups:
+        raise ValueError("выберите хотя бы одну группу символов (кроме листов практики)")
+    return chosen
+
+
+def make_specimen(pdf_path: str, groups: list[str] | None = None,
+                  log=None, cancel=None) -> None:
     os.makedirs(os.path.dirname(pdf_path) or ".", exist_ok=True)
-    run_script("make_specimen.py", [pdf_path], log=log, cancel=cancel, timeout=180)
+    args = [pdf_path]
+    if groups:
+        args += ["--groups", ",".join(groups)]
+    run_script("make_specimen.py", args, log=log, cancel=cancel, timeout=180)
 
 
 def render_pdf_pages(pdf_path: str, out_dir: str, dpi: int = 90,
-                     max_pages: int = 20, log=None) -> list[str]:
+                     max_pages: int = 40, log=None) -> list[str]:
     """Rasterise PDF pages with the bundled runtime (PyMuPDF)."""
     os.makedirs(out_dir, exist_ok=True)
     run_tool("pdf_tools.py", ["preview", pdf_path, out_dir,

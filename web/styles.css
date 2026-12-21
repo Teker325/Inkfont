@@ -618,6 +618,28 @@ body.dragging .drop-hint, body.dragging .dropzone { border-color: var(--accent);
 .toast.info .icon { color: var(--accent); }
 .toast .grow { flex: 1; }
 
+/* ------------------------------------------------------------------ specimen groups */
+.spec-groups-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.spec-groups-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.spec-groups-title { font-size: 11.5px; color: var(--muted); }
+.spec-groups-title b { color: var(--text); font-family: var(--font-mono); font-size: 11px; }
+.spec-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.spec-groups-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 720px) { .spec-groups-grid { grid-template-columns: 1fr; } }
+.spec-group-card {
+  display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
+  border-radius: 9px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .02);
+  cursor: pointer; transition: border-color .15s, background .15s; user-select: none;
+}
+.spec-group-card:hover { border-color: var(--line); background: rgba(255, 255, 255, .04); }
+.spec-group-card.active { border-color: rgba(108, 179, 255, .42); background: rgba(108, 179, 255, .08); }
+.spec-group-card input[type="checkbox"] { margin: 2px 0 0; accent-color: var(--accent); flex: none; cursor: pointer; }
+.spec-group-info { min-width: 0; flex: 1; }
+.spec-group-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.spec-group-top b { font-size: 11.8px; font-weight: 600; color: var(--text); }
+.spec-group-meta { font-family: var(--font-mono); font-size: 9.8px; color: var(--faint); white-space: nowrap; }
+.spec-group-sample { font-size: 10.8px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ------------------------------------------------------------------ misc */
 .loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 54px; color: var(--muted); font-size: 12px; }
 .skeleton { border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.075), rgba(255,255,255,.04)); background-size: 220% 100%; animation: shimmer 1.4s infinite; }

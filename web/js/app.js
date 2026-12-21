@@ -22,6 +22,7 @@
     create: {
       specimenId: null, scan: null, family: "Hand", dpi: 400, jobRunning: false,
       result: null, uploading: false,
+      groups: ["cyrillic", "latin", "digits_punct", "practice"],
     },
     repair: { result: null, running: false },
     ttf: { upload: null, filename: "", running: false, result: null, family: "" },
@@ -817,9 +818,28 @@
     const chosen = S.specimens.find((s) => s.id === S.create.specimenId);
     if (!S.create.scan && chosen) S.create.family = S.create.family === "Hand" ? chosen.name.replace(/^Прописи\s*/i, "") || "Hand" : S.create.family;
     const step = S.create.result ? 4 : S.create.scan ? 3 : chosen ? 2 : 1;
-    const specRows = S.specimens.map((s) => `<div class="specimen-row ${s.id === S.create.specimenId ? "active" : ""}" data-spec="${s.id}">
-      ${icon("file")}<div class="grow"><b>${esc(s.name)}</b><span>${s.pages} стр. · ${s.chars || 0} клеток · ${Ink.date(s.created)}</span></div>
-      <button class="btn tiny ghost" data-pdf="${s.id}" type="button">PDF</button></div>`).join("");
+    const groupDefs = (S.data && S.data.specimen_groups) || [];
+    const selectedSet = new Set(S.create.groups && S.create.groups.length ? S.create.groups : groupDefs.filter((g) => g.default).map((g) => g.id));
+    const selDefs = groupDefs.filter((g) => selectedSet.has(g.id));
+    const estPages = 1 + selDefs.reduce((a, g) => a + (g.pages || 0), 0);
+    const estChars = selDefs.reduce((a, g) => a + (g.chars || 0), 0);
+    const groupCards = groupDefs.map((g) => {
+      const checked = selectedSet.has(g.id);
+      const badge = g.chars ? `${g.chars} симв. · ${g.pages} стр.` : `${g.pages} стр.`;
+      return `<label class="spec-group-card ${checked ? "active" : ""}">
+        <input type="checkbox" data-spec-group="${g.id}" ${checked ? "checked" : ""}>
+        <div class="spec-group-info">
+          <div class="spec-group-top"><b>${esc(g.title)}</b><span class="spec-group-meta">${badge}</span></div>
+          <div class="spec-group-sample">${esc(g.sample)}</div>
+        </div>
+      </label>`;
+    }).join("");
+    const specRows = S.specimens.map((s) => {
+      const gCount = s.groups && s.groups.length ? ` · ${s.groups.length} гр.` : "";
+      return `<div class="specimen-row ${s.id === S.create.specimenId ? "active" : ""}" data-spec="${s.id}">
+        ${icon("file")}<div class="grow"><b>${esc(s.name)}</b><span>${s.pages} стр. · ${s.chars || 0} клеток${gCount} · ${Ink.date(s.created)}</span></div>
+        <button class="btn tiny ghost" data-pdf="${s.id}" type="button">PDF</button></div>`;
+    }).join("");
     const previews = chosen && chosen.previews ? chosen.previews.slice(0, 8).map((p, i) =>
       `<img src="/api/specimens/${chosen.id}/preview?n=${i + 1}" alt="Страница ${i + 1}" loading="lazy">`).join("") : "";
     const scan = S.create.scan;
@@ -829,7 +849,7 @@
       ${pageHead({
         eyebrow: "Создание",
         title: "Шрифт из прописей",
-        sub: "Сгенерируйте бланк, заполните его от руки, отсканируйте и соберите шрифт. Прописи и карта страниц создаются вместе — OCR не нужен.",
+        sub: "Сгенерируйте бланк с нужными группами символов, заполните его от руки, отсканируйте и соберите шрифт. Прописи и карта страниц создаются вместе — OCR не нужен.",
         actions: `<button class="btn" id="crLibrary">${icon("library")} Библиотека</button>`,
       })}
       <div class="stepper">
@@ -843,12 +863,25 @@
         <div>
           <section class="panel">
             <div class="panel-head"><div><h2>1. Прописи и карта страниц</h2>
-              <p>PDF на A4: 13 страниц, крестики для калибровки, образцы в клетках</p></div></div>
+              <p>PDF на A4 с крестиками для калибровки и выбранными группами символов</p></div></div>
             <div class="panel-body">
               <div class="field-row" style="gap:8px">
                 <input class="input" id="specName" placeholder="Имя владельца почерка" value="${Ink.attr(chosen ? chosen.name : "Прописи")}" style="flex:1">
                 <button class="btn primary" id="btnMakeSpecimen">${icon("sparkles")} Создать PDF</button>
               </div>
+              ${groupDefs.length ? `
+              <div class="spec-groups-box">
+                <div class="spec-groups-head">
+                  <span class="spec-groups-title">Группы символов (<b id="specEstSummary">${estChars} симв. · ${estPages} стр.</b>)</span>
+                  <div class="spec-presets">
+                    <button class="btn tiny ghost" type="button" data-spec-preset="default">Стандартные</button>
+                    <button class="btn tiny ghost" type="button" data-spec-preset="chem">+ Химия / математика</button>
+                    <button class="btn tiny ghost" type="button" data-spec-preset="extra">Только спецсимволы</button>
+                    <button class="btn tiny ghost" type="button" data-spec-preset="all">Все группы</button>
+                  </div>
+                </div>
+                <div class="spec-groups-grid" id="specGroupsGrid">${groupCards}</div>
+              </div>` : ""}
               <div id="specimenJob" class="job-box"></div>
               ${S.specimens.length ? `<div class="divider"></div><div class="specimen-list">${specRows}</div>` : ""}
               ${previews ? `<div class="preview-strip">${previews}</div>` : ""}
@@ -908,6 +941,37 @@
 
     $("#crLibrary").onclick = () => app.go("#/library");
     $("#btnMakeSpecimen").onclick = makeSpecimen;
+    const syncGroupSummary = () => {
+      const checked = Array.from($("#view").querySelectorAll("[data-spec-group]:checked")).map((i) => i.dataset.specGroup);
+      S.create.groups = checked;
+      $("#view").querySelectorAll("[data-spec-group]").forEach((inp) => {
+        const card = inp.closest(".spec-group-card");
+        if (card) card.classList.toggle("active", inp.checked);
+      });
+      const sel = groupDefs.filter((g) => checked.includes(g.id));
+      const p = 1 + sel.reduce((a, g) => a + (g.pages || 0), 0);
+      const c = sel.reduce((a, g) => a + (g.chars || 0), 0);
+      const el = $("#specEstSummary");
+      if (el) el.textContent = `${c} симв. · ${p} стр.`;
+    };
+    $("#view").querySelectorAll("[data-spec-group]").forEach((inp) => {
+      inp.addEventListener("change", syncGroupSummary);
+    });
+    const PRESETS = {
+      default: ["cyrillic", "latin", "digits_punct", "practice"],
+      chem: ["cyrillic", "latin", "digits_punct", "ascii_ext", "greek", "arrows", "superscripts", "subscripts", "math", "typography"],
+      extra: ["ascii_ext", "greek", "arrows", "superscripts", "subscripts", "math", "typography"],
+      all: groupDefs.map((g) => g.id),
+    };
+    $("#view").querySelectorAll("[data-spec-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const want = new Set(PRESETS[btn.dataset.specPreset] || PRESETS.default);
+        $("#view").querySelectorAll("[data-spec-group]").forEach((inp) => {
+          inp.checked = want.has(inp.dataset.specGroup);
+        });
+        syncGroupSummary();
+      });
+    });
     $("#scanDrop").onclick = () => $("#scanInput").click();
     $("#scanInput").onchange = (e) => {
       const files = Array.from(e.target.files || []);
@@ -955,10 +1019,16 @@
 
   async function makeSpecimen() {
     const name = ($("#specName").value || "Прописи").trim();
+    const groups = Array.from($("#view").querySelectorAll("[data-spec-group]:checked")).map((i) => i.dataset.specGroup);
+    if (!groups.length || (groups.length === 1 && groups[0] === "practice")) {
+      Ink.toast("Выберите хотя бы одну группу символов", "err");
+      return;
+    }
+    S.create.groups = groups;
     const btn = $("#btnMakeSpecimen");
     Ink.busy(btn, true, "генерирую");
     try {
-      const res = await api.createSpecimen({ name });
+      const res = await api.createSpecimen({ name, groups });
       await runJobIn("#specimenJob", res.job, async (job) => {
         await refreshState();
         const spec = job.result && job.result.specimen;

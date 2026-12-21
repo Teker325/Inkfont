@@ -353,6 +353,35 @@ class ApiTest(unittest.TestCase):
         rep = json.loads(rep_bytes.decode("utf-8"))
         self.assertGreater(rep["summary"]["converted"], 20)
 
+    def test_11_specimen_custom_groups(self):
+        st = self.req("GET", "/api/state")
+        gids = [g["id"] for g in st.get("specimen_groups") or []]
+        for must in ("cyrillic", "latin", "digits_punct", "ascii_ext", "greek", "arrows", "superscripts", "subscripts", "math", "typography"):
+            self.assertIn(must, gids)
+        if not self.app.caps.get("specimen"):
+            self.skipTest("specimen capability unavailable")
+        job = self.req("POST", "/api/specimens", {
+            "name": "Химия тест",
+            "groups": ["greek", "arrows", "superscripts", "subscripts", "math", "ascii_ext", "typography"],
+        })["job"]
+        import time
+        for _ in range(120):
+            cur = self.req("GET", f"/api/jobs/{job['id']}?from=0")["job"]
+            if cur["status"] in ("done", "error", "cancelled"):
+                break
+            time.sleep(0.2)
+        self.assertEqual(cur["status"], "done", cur.get("error"))
+        spec = cur["result"]["specimen"]
+        self.assertEqual(spec["pages"], 9)
+        self.assertGreaterEqual(spec["chars"], 140)
+        self.assertIn("greek", spec.get("groups", []))
+        # Verify map.json contains chemistry symbols
+        raw_map = self.req("GET", f"/api/specimens/{spec['id']}/map", expect_json=False)
+        mdata = json.loads(raw_map.decode("utf-8"))
+        chars = [ch for p in mdata["pages"] for ch in p.get("chars", [])]
+        for ch in ("Δ", "Σ", "ρ", "φ", "⇄", "→", "⁰", "²", "⁺", "⁻", "₂", "ₐ", "≈", "≠", "∠", "°", "•"):
+            self.assertIn(ch, chars)
+
 
 if __name__ == "__main__":
     unittest.main()
