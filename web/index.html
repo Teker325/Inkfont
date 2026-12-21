@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0e13">
+<title>Inkfont — студия однолинейных шрифтов</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5V6.2A2.2 2.2 0 0 1 6.2 4h3.1c1 0 1.9.5 2.4 1.3l.6 1c.5.8 1.4 1.3 2.4 1.3h3.1A2.2 2.2 0 0 1 20 9.8v9.7"/><path d="M4 19.5h16"/><path d="M8 4v15.5M12.3 5.6V19.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 1.2-4.4L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8 4 20Z"/><path d="m14.8 6 3.2 3.2M8.4 18.8 6 16.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.2a4.2 4.2 0 0 0 5.3 5.3l-8.5 8.5a2.6 2.6 0 0 1-3.7-3.7l8.5-8.5a4.2 4.2 0 0 0-1.6-1.6Z"/><path d="M6.5 17.5h.01"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.6-9 4.6-9-4.6L12 3Z"/><path d="m3 12 9 4.6 9-4.6M3 16.6l9 4.6 9-4.6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.8A2.3 2.3 0 0 1 5.8 5.5h3.6l1.9 2h6.9a2.3 2.3 0 0 1 2.3 2.3v7.4a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3V7.8Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.2a2.4 2.4 0 0 1 4.7.6c0 1.7-2.4 1.9-2.4 3.7"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8.2"/><path d="M7.3 6.4a7 7 0 1 0 9.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.3"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 8.5H15a5 5 0 0 1 0 10h-3"/><path d="m11.5 5.5-3 3 3 3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.5 8.5H9a5 5 0 0 0 0 10h3"/><path d="m12.5 5.5 3 3-3 3"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.8h6V7M6.5 7l.9 12.2h9.2L17.5 7"/><path d="M10 10.5v5.5M14 10.5v5.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.4 19.2h17.2L12 4Z"/><path d="M12 9.5v4.3"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L7.6 9.4M12 5l4.4 4.4"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M5 6.5h14M12 6.5V19M8.5 19h7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.8h7l5 5v11.4H6V3.8Z"/><path d="M13 3.8v5h5"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3.5 13.4 8 18 9.4 13.4 10.8 12 15.3 10.6 10.8 6 9.4 10.6 8 12 3.5Z"/><path d="M18.5 15.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7.7-2.3Z"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.3"/><path d="m16 16 4 4M8.7 11h4.6M11 8.7v4.6"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.3"/><path d="m16 16 4 4M8.7 11h4.6"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 3.8 14 7.4-6.2 1.4-2.4 5.9L5 3.8Z"/></symbol>
+  <symbol id="i-node" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M12 12v.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.6-2.6a3.8 3.8 0 0 0-5.4-5.4l-1.1 1.1"/><path d="M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.6 2.6a3.8 3.8 0 0 0 5.4 5.4l1.1-1.1"/></symbol>
+  <symbol id="i-unlink" viewBox="0 0 24 24"><path d="M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.6-2.6a3.8 3.8 0 0 0-5.4-5.4l-1.1 1.1"/><path d="M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.6 2.6a3.8 3.8 0 0 0 5.4 5.4l1.1-1.1"/><path d="m4 4 16 16"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8.5 4v5h7V4M8.5 20v-5.5h7V20"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6.2" cy="7.2" r="2.4"/><circle cx="6.2" cy="16.8" r="2.4"/><path d="M8.2 8.6 20 17M8.2 15.4 20 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 19 12 8 18.5v-13Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.5v4.2h-4.2"/></symbol>
+  <symbol id="i-character" viewBox="0 0 24 24"><path d="M4 20 9.5 4h1L16 20M6.7 14.2h6.6M17 20h3.2"/><circle cx="18.6" cy="6.4" r="2.2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#/library" aria-label="Inkfont — библиотека">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 3.2c4.8 5.6 7.4 9.6 7.4 14.1a7.4 7.4 0 1 1-14.8 0C8.6 12.8 11.2 8.8 16 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M12.4 18.2c.3 2.5 1.8 4.1 4 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>Inkfont</strong>
+        <small>студия однолинейных шрифтов</small>
+      </span>
+    </a>
+
+    <div class="top-mid">
+      <button class="crumb" id="btnCrumbLibrary" type="button">
+        <svg class="icon"><use href="#i-library"></use></svg>
+        Библиотека
+      </button>
+      <svg class="crumb-sep" viewBox="0 0 24 24"><use href="#i-chevron"></use></svg>
+      <span class="crumb-current" id="crumbCurrent">Обзор</span>
+    </div>
+
+    <div class="top-actions">
+      <span class="server-pill" title="Приложение работает локально, данные в папке data">
+        <span class="live-dot"></span><span>локально</span>
+      </span>
+      <button class="icon-btn" id="btnData" type="button" title="Открыть папку с данными" aria-label="Открыть папку с данными">
+        <svg class="icon"><use href="#i-folder"></use></svg>
+      </button>
+      <button class="icon-btn" id="btnHelp" type="button" title="Как это работает" aria-label="Помощь">
+        <svg class="icon"><use href="#i-help"></use></svg>
+      </button>
+      <button class="icon-btn power" id="btnShutdown" type="button" title="Закрыть Inkfont" aria-label="Закрыть приложение">
+        <svg class="icon"><use href="#i-power"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <button class="new-font-btn" id="btnNewFont" type="button">
+        <svg class="icon"><use href="#i-plus"></use></svg>
+        <span>Открыть шрифт</span>
+      </button>
+
+      <nav class="nav" id="nav" aria-label="Разделы">
+        <a class="nav-item" href="#/library" data-nav="library">
+          <svg class="icon"><use href="#i-library"></use></svg><span>Библиотека</span>
+        </a>
+        <a class="nav-item" href="#/font" data-nav="overview">
+          <svg class="icon"><use href="#i-eye"></use></svg><span>Обзор шрифта</span>
+        </a>
+        <a class="nav-item" href="#/font" data-nav="glyphs">
+          <svg class="icon"><use href="#i-pen"></use></svg><span>Редактор глифов</span>
+        </a>
+        <div class="nav-label">Создание</div>
+        <a class="nav-item" href="#/create" data-nav="create">
+          <svg class="icon"><use href="#i-sparkles"></use></svg><span>Из прописей</span>
+        </a>
+        <a class="nav-item" href="#/from-ttf" data-nav="fromttf">
+          <svg class="icon"><use href="#i-type"></use></svg><span>Из TTF</span>
+        </a>
+        <a class="nav-item" href="#/repair" data-nav="repair">
+          <svg class="icon"><use href="#i-wrench"></use></svg><span>Ремонт шрифта</span>
+        </a>
+        <div class="nav-label">Шрифт</div>
+        <a class="nav-item" href="#/font" data-nav="variants">
+          <svg class="icon"><use href="#i-layers"></use></svg><span>Варианты букв</span>
+        </a>
+        <a class="nav-item" href="#/font" data-nav="export">
+          <svg class="icon"><use href="#i-download"></use></svg><span>Экспорт</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="selected-font" id="selectedFont" hidden>
+          <div class="selected-thumb"><img id="selectedThumb" alt=""></div>
+          <div class="selected-meta">
+            <strong id="selectedName">—</strong>
+            <span id="selectedSub">—</span>
+          </div>
+          <span class="score-chip" id="selectedScore">—</span>
+        </div>
+        <div class="build-line">
+          <span>Inkfont <b id="appVersion">1.0</b></span>
+          <span id="dataSize">—</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div id="view" class="view" aria-live="polite"></div>
+    </main>
+  </div>
+</div>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<div id="modalRoot" class="modal-root"></div>
+<input type="file" id="globalFontInput" accept=".svg,image/svg+xml" hidden>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/editor.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+data/
+__pycache__/
+*.py[cod]
+.tmp/
+build/
+dist/
+dist-server/
+release/
+release-personal/
+*.zip
+*.log
+samples/personal/
+samples/broken/
