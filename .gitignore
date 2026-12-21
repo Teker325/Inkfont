@@ -2,12 +2,17 @@ data/
 __pycache__/
 *.py[cod]
 .tmp/
+.venv/
 build/
 dist/
 dist-server/
+installer/
 release/
 release-personal/
+release-personal-linux/
 *.zip
+*.tar.gz
+*.AppImage
 *.log
 samples/personal/
 samples/broken/

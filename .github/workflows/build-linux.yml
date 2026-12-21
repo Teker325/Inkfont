@@ -1,0 +1,55 @@
+name: Build Linux x64
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y file binutils desktop-file-utils fonts-dejavu-core
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Run unit tests on Linux
+        run: |
+          python -m unittest discover -s tests -v
+
+      - name: Download appimagetool
+        run: |
+          mkdir -p build
+          curl -fsSL -o build/appimagetool-x86_64.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x build/appimagetool-x86_64.AppImage
+
+      - name: Build Linux portable tar.gz, .deb, and .AppImage
+        run: |
+          chmod +x build-linux.sh run.sh install-desktop.sh
+          ./build-linux.sh
+
+      - name: Upload Linux build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inkfont-linux-x64
+          path: |
+            dist/Inkfont-*-linux-x64.tar.gz
+            dist/Inkfont-*-x86_64.AppImage
+            installer/Inkfont-*-amd64.deb
+          if-no-files-found: error

@@ -76,6 +76,32 @@ pip install -r requirements.txt
 В этой рабочей папке зависимости уже лежат в `..\.pylibs`; `run.ps1` находит
 Python из DeepSeek Harness автоматически.
 
+### Linux
+
+Ubuntu / Debian / Fedora / Arch, Python 3.10+.
+
+```bash
+chmod +x run.sh install-desktop.sh
+./run.sh                 # при первом запуске сам создаст .venv и поставит зависимости
+./run.sh --browser       # сразу открыть в браузере (если не нужен pywebview/GTK)
+./install-desktop.sh     # (опционально) добавить ярлык Inkfont в меню приложений
+```
+
+Для нативного окна `pywebview` на Debian/Ubuntu нужны пакеты GTK/WebKit:
+
+```bash
+sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 fonts-dejavu-core
+```
+
+Если их не ставить, Inkfont автоматически откроется в системном браузере (`http://127.0.0.1:8770/`) — все функции работают одинаково.
+
+Сборка нативных пакетов на Linux (portable `.tar.gz`, `.deb`, `.AppImage`):
+
+```bash
+./build-linux.sh               # публичная сборка (Czizh Pen 2 + Hershey Sans 1-stroke)
+./build-personal-linux.sh      # личная сборка (с персональными шрифтами из samples/personal)
+```
+
 ## Готовое приложение .exe (публичная и личная сборки)
 
 Публичная портативная сборка (без личных почерков) лежит в `dist\Inkfont\`:

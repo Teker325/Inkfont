@@ -1294,6 +1294,28 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/reveal" and method == "POST":
             if os.name == "nt":
                 os.startfile(store.data_dir)  # noqa: S606
+            elif sys.platform == "darwin":
+                import subprocess
+                try:
+                    subprocess.Popen(
+                        ["open", store.data_dir],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                except OSError:
+                    pass
+            else:
+                import subprocess
+                try:
+                    subprocess.Popen(
+                        ["xdg-open", store.data_dir],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        start_new_session=True,
+                    )
+                except OSError:
+                    pass
             self.json({"ok": True, "path": store.data_dir})
             return
         if path == "/api/shutdown" and method == "POST":

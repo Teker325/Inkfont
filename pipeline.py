@@ -7,6 +7,7 @@ subprocess with UTF-8 output, a per-job log and an optional cancel hook.
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import queue
@@ -30,16 +31,31 @@ RUNTIME_DIR = os.path.join(EXE_DIR, "runtime")
 
 
 def runtime_python() -> str | None:
-    path = os.path.join(RUNTIME_DIR, "python.exe")
-    return path if os.path.isfile(path) else None
+    candidates = (
+        [os.path.join(RUNTIME_DIR, "python.exe")]
+        if os.name == "nt"
+        else [
+            os.path.join(RUNTIME_DIR, "bin", "python3"),
+            os.path.join(RUNTIME_DIR, "bin", "python"),
+        ]
+    )
+    for path in candidates:
+        if os.path.isfile(path):
+            return path
+    return None
 
 
 def python_exe() -> str:
-    """Child scripts need a real python.exe even when the app is a windowed EXE."""
+    """Child scripts need a real python interpreter even in a frozen build."""
     bundled = runtime_python()
     if bundled:
         return bundled
     if FROZEN:
+        if os.name != "nt":
+            found = shutil.which("python3") or shutil.which("python")
+            if found:
+                return found
+            raise ScriptError("Python 3 не найден (ни runtime/bin/python3, ни системный python3)")
         raise ScriptError("встроенный Python не найден (runtime\\python.exe)")
     exe = sys.executable
     if os.name == "nt" and exe.lower().endswith("pythonw.exe"):
@@ -59,14 +75,20 @@ class Cancelled(RuntimeError):
 
 def _candidate_libs():
     here = BUNDLE_DIR
-    return [
+    parent = os.path.dirname(here)
+    cands = [
         os.environ.get("INKFONT_LIBS", ""),
         os.path.join(RUNTIME_DIR, "Lib", "site-packages"),
+        *sorted(glob.glob(os.path.join(RUNTIME_DIR, "lib", "python*", "site-packages"))),
         os.path.join(here, "vendor", "pylibs"),
-        os.path.join(os.path.dirname(here), ".pylibs"),
-        os.path.join(os.path.dirname(here), ".venv", "Lib", "site-packages"),
-        os.path.join(os.path.dirname(here), ".venv", "lib", "site-packages"),
+        os.path.join(here, ".venv", "Lib", "site-packages"),
+        *sorted(glob.glob(os.path.join(here, ".venv", "lib", "python*", "site-packages"))),
+        os.path.join(parent, ".pylibs"),
+        os.path.join(parent, ".venv", "Lib", "site-packages"),
+        os.path.join(parent, ".venv", "lib", "site-packages"),
+        *sorted(glob.glob(os.path.join(parent, ".venv", "lib", "python*", "site-packages"))),
     ]
+    return cands
 
 
 def lib_dirs() -> list[str]:

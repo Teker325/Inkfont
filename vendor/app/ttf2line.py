@@ -595,10 +595,25 @@ def make_qa(items, svg_path, png_path, columns=8, cell_w=150, cell_h=180,
            f'<rect width="{width}" height="{height}" fill="#0b1118"/>']
     image = Image.new("RGB", (width, height), (11, 17, 24))
     draw = ImageDraw.Draw(image)
-    windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+    font_candidates = []
+    if os.name == "nt":
+        windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+        for fname in ("segoeui.ttf", "arial.ttf", "tahoma.ttf"):
+            font_candidates.append(os.path.join(windir, "Fonts", fname))
+    font_candidates.extend([
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/Library/Fonts/Arial.ttf",
+    ])
     label_font = None
-    for fname in ("segoeui.ttf", "arial.ttf", "tahoma.ttf"):
-        fp = os.path.join(windir, "Fonts", fname)
+    for fp in font_candidates:
         if os.path.isfile(fp):
             try:
                 label_font = ImageFont.truetype(fp, 12)

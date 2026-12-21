@@ -65,6 +65,32 @@ Browser fallback: `http://127.0.0.1:8770/` (bound to localhost only).
 On this machine the Python dependencies are already in `..\.pylibs`, and
 `run.ps1` finds the DeepSeek Harness Python automatically.
 
+### Linux
+
+Ubuntu / Debian / Fedora / Arch, Python 3.10+.
+
+```bash
+chmod +x run.sh install-desktop.sh
+./run.sh                 # creates .venv and installs dependencies on first run
+./run.sh --browser       # open directly in the default browser
+./install-desktop.sh     # (optional) install a desktop menu entry
+```
+
+For a native `pywebview` window on Debian/Ubuntu, install GTK/WebKit bindings:
+
+```bash
+sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 fonts-dejavu-core
+```
+
+Without them, Inkfont automatically falls back to your default browser (`http://127.0.0.1:8770/`).
+
+To build native Linux packages (`.tar.gz`, `.deb`, `.AppImage`) on Linux:
+
+```bash
+./build-linux.sh               # public release (Czizh Pen 2 + Hershey Sans 1-stroke)
+./build-personal-linux.sh      # personal edition (adds samples/personal)
+```
+
 ## Portable EXE
 
 `dist\Inkfont\Inkfont.exe` is a windowed application with a bundled Python

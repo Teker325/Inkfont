@@ -23,9 +23,26 @@ MARGIN = 12 * MM
 TEXT_W = PAGE_W - 2 * MARGIN
 
 def _resolve_system_font() -> str:
-    windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
-    for name in ("arial.ttf", "segoeui.ttf", "calibri.ttf", "tahoma.ttf"):
-        p = os.path.join(windir, "Fonts", name)
+    if os.name == "nt":
+        windir = os.environ.get("WINDIR") or os.environ.get("SystemRoot") or r"C:\Windows"
+        for name in ("arial.ttf", "segoeui.ttf", "calibri.ttf", "tahoma.ttf"):
+            p = os.path.join(windir, "Fonts", name)
+            if os.path.isfile(p):
+                return p
+    for p in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+        "/usr/share/fonts/gnu-free/FreeSans.ttf",
+        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        "/Library/Fonts/Arial.ttf",
+    ):
         if os.path.isfile(p):
             return p
     return ""
