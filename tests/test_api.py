@@ -384,7 +384,8 @@ class ApiTest(unittest.TestCase):
 
     def test_12_slant_font_and_single_glyph_api(self):
         fid = self._import_sample("slant_api.svg")
-        ch = "А"
+        detail = self.req("GET", f"/api/fonts/{fid}")
+        ch = next(g["char"] for g in detail["glyphs"] if g["char"].strip() and g.get("d"))
         q = urllib.parse.quote(ch)
         g_before = self.req("GET", f"/api/fonts/{fid}/glyph?ch={q}")["glyph"]
         # Slant whole font
