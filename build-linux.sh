@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Builds Inkfont for Linux x86_64:
 #   1. PyInstaller bundle (dist/Inkfont/Inkfont)
-#   2. Portable archive (dist/Inkfont-1.0.1-linux-x64.tar.gz)
-#   3. Debian/Ubuntu package (installer/Inkfont-1.0.1-amd64.deb) when dpkg-deb is available
-#   4. AppImage (dist/Inkfont-1.0.1-x86_64.AppImage) when appimagetool is available
+#   2. Portable archive (dist/Inkfont-1.0.2-linux-x64.tar.gz)
+#   3. Debian/Ubuntu package (installer/Inkfont-1.0.2-amd64.deb) when dpkg-deb is available
+#   4. AppImage (dist/Inkfont-1.0.2-x86_64.AppImage) when appimagetool is available
 #
 # Public release only: bundles Czizh Pen 2, Hershey Sans 1-stroke and RibbonDemo-SVG.
 # Personal fonts are never included here (use build-personal-linux.sh for personal edition).
@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-VERSION="1.0.1"
+VERSION="1.0.2"
 PY=""
 for cand in "${INKFONT_PYTHON:-}" "$ROOT/.venv/bin/python3" "$ROOT/.venv/bin/python" "$(dirname "$ROOT")/.venv/bin/python3"; do
   if [[ -n "$cand" && -x "$cand" ]]; then

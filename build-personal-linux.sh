@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-VERSION="1.0.1"
+VERSION="1.0.2"
 APP_SRC="$ROOT/dist/Inkfont"
 RELEASE_ROOT="$ROOT/release-personal-linux"
 APP_DIR="$RELEASE_ROOT/Inkfont"

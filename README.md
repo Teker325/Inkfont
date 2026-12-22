@@ -94,7 +94,7 @@ To build native Linux packages (`.tar.gz`, `.deb`, `.AppImage`) on Linux:
 ## Portable EXE
 
 `dist\Inkfont\Inkfont.exe` is a windowed application with a bundled Python
-runtime (PyMuPDF, fontTools, NumPy, Pillow, lxml). `dist\Inkfont-1.0.1-win64.zip`
+runtime (PyMuPDF, fontTools, NumPy, Pillow, lxml). `dist\Inkfont-1.0.2-win64.zip`
 is the same folder as one archive. No internet or installed Python is required;
 data lives next to the exe.
 
@@ -103,9 +103,9 @@ and .NET Framework 4.8. Without WebView2 the app falls back to the browser, but
 the server and all features keep working.
 
 ```powershell
-.\build_exe.ps1                 # public release (dist\Inkfont-1.0.1-win64.zip, no personal fonts)
+.\build_exe.ps1                 # public release (dist\Inkfont-1.0.2-win64.zip, no personal fonts)
 .\build_exe.ps1 -SkipRuntime    # rebuild public UI/app only
-.\build_personal.ps1            # personal edition (dist\Inkfont-personal-1.0.1-win64.zip with samples/)
+.\build_personal.ps1            # personal edition (dist\Inkfont-personal-1.0.2-win64.zip with samples/)
 ```
 
 ## How it works

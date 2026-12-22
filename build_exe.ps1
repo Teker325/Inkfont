@@ -5,7 +5,7 @@
   Output:
     dist\Inkfont\Inkfont.exe      native window, no console (public Czizh Pen 2 + Hershey Sans + RibbonDemo)
     dist\Inkfont\runtime\         embeddable Python + scan/font dependencies
-    dist\Inkfont-1.0.1-win64.zip  public archive ready for GitHub Releases
+    dist\Inkfont-1.0.2-win64.zip  public archive ready for GitHub Releases
 
   To build the personal edition (with Nikita4 / Zahar / Dima), run .\build_personal.ps1 afterwards.
 #>
@@ -24,7 +24,7 @@ $Cache = Join-Path $BuildRoot "cache"
 $PyWork = Join-Path $BuildRoot "pyinstaller"
 $DistRoot = Join-Path $Project "dist"
 $Dist = Join-Path $DistRoot "Inkfont"
-$Version = "1.0.1"
+$Version = "1.0.2"
 $RuntimeZip = Join-Path $Cache "python-3.12.10-embed-amd64.zip"
 $RuntimeUrl = "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip"
 
@@ -93,7 +93,7 @@ $verFile = Join-Path $Project "assets\version_info.txt"
 if (-not (Test-Path $verFile)) {
     $verText = @"
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1, 0, 1, 0), prodvers=(1, 0, 1, 0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  ffi=FixedFileInfo(filevers=(1, 0, 2, 0), prodvers=(1, 0, 2, 0), mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
   kids=[
     StringFileInfo([StringTable(u'040904B0', [
       StringStruct(u'CompanyName', u'Inkfont'),

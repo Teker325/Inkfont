@@ -31,7 +31,7 @@ else:
 
 SAMPLE_DIR = os.path.join(BUNDLE_DIR, "samples")
 ASSETS_DIR = os.path.join(BUNDLE_DIR, "assets")
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 GITHUB_REPO = "Teker325/Inkfont"
 MAX_REVISIONS = 14
 

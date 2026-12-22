@@ -113,8 +113,8 @@ dist\Inkfont\_internal\       интерфейс, скрипты навыка, �
 dist\Inkfont\data\            появится при первом запуске
 ```
 
-- `dist\Inkfont-1.0.1-win64.zip` — **публичный релиз** (включает только публичные образцы `Czizh Pen 2`, `Hershey Sans 1-stroke` и `RibbonDemo-SVG`).
-- `dist\Inkfont-personal-1.0.1-win64.zip` (и `release-personal\Inkfont\`) — **личная сборка** с персональными образцами почерка из `samples/` (`Zahar`, `Nikita 4`, `Dima`).
+- `dist\Inkfont-1.0.2-win64.zip` — **публичный релиз** (включает только публичные образцы `Czizh Pen 2`, `Hershey Sans 1-stroke` и `RibbonDemo-SVG`).
+- `dist\Inkfont-personal-1.0.2-win64.zip` (и `release-personal\Inkfont\`) — **личная сборка** с персональными образцами почерка из `samples/` (`Zahar`, `Nikita 4`, `Dima`).
 
 Python и зависимости внутри, интернет не нужен. Данные всегда рядом с `Inkfont.exe`.
 

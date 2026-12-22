@@ -8,7 +8,7 @@
 
   Output:
     release-personal\Inkfont\Inkfont.exe
-    dist\Inkfont-personal-1.0.1-win64.zip
+    dist\Inkfont-personal-1.0.2-win64.zip
 #>
 param(
     [switch]$RebuildPublic,
@@ -19,7 +19,7 @@ $ErrorActionPreference = "Stop"
 $Project = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $Project
 
-$Version = "1.0.1"
+$Version = "1.0.2"
 $DistRoot = Join-Path $Project "dist"
 $PublicDir = Join-Path $DistRoot "Inkfont"
 $ReleaseRoot = Join-Path $Project "release-personal"
