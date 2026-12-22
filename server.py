@@ -268,12 +268,20 @@ class App:
         self.store = store_mod.Store(data_dir)
         self.jobs = Jobs()
         self.started = time.time()
-        self.caps = pipeline.capabilities()
+        self.caps = pipeline.capabilities_fast()
         self._export_lock = threading.Lock()
         self._allowed_exports: dict[str, float] = {}
         seeded = self.store.seed_samples()
         if seeded:
             print(f"[inkfont] образцы: {', '.join(m['name'] for m in seeded)}")
+        if pipeline.FROZEN:
+            threading.Thread(target=self._refresh_caps_bg, daemon=True).start()
+
+    def _refresh_caps_bg(self) -> None:
+        try:
+            self.caps = pipeline.capabilities()
+        except Exception:
+            pass
 
     def allow_export_path(self, path: str, ttl: float = 900.0) -> None:
         if not path:

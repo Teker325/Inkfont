@@ -110,6 +110,7 @@ def bootstrap_libs() -> list[str]:
 
 
 _CAPS_CACHE: dict | None = None
+_CAPS_LOCK = threading.Lock()
 
 _PROBE = (
     "import json\n"
@@ -124,39 +125,8 @@ _PROBE = (
 )
 
 
-def capabilities() -> dict:
-    """Check the runtime that will actually execute skill scripts."""
-    global _CAPS_CACHE
-    if _CAPS_CACHE is not None:
-        return _CAPS_CACHE
-    caps = {}
-    if FROZEN and runtime_python():
-        try:
-            proc = subprocess.run(
-                [python_exe(), "-c", _PROBE],
-                cwd=EXE_DIR,
-                env=_env(),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=60,
-                creationflags=_creation_flags(),
-            )
-            caps = json.loads((proc.stdout or "").strip().splitlines()[-1])
-        except Exception:
-            caps = {}
-        modules = ("fontTools", "pymupdf", "numpy", "PIL", "lxml", "pyphen")
-        caps = {m: bool(caps.get(m, False)) for m in modules} if caps else {m: False for m in modules}
-    else:
-        bootstrap_libs()
-        for module in ("fontTools", "pymupdf", "numpy", "PIL", "lxml", "pyphen"):
-            try:
-                __import__(module)
-                caps[module] = True
-            except Exception:
-                caps[module] = False
-    _CAPS_CACHE = {
+def _pack_caps(caps: dict[str, bool]) -> dict:
+    return {
         "ttf": caps["fontTools"],
         "from_ttf": all(caps[k] for k in ("fontTools", "numpy", "PIL")),
         "scan": all(caps[k] for k in ("pymupdf", "numpy", "PIL")),
@@ -164,7 +134,66 @@ def capabilities() -> dict:
         "pdf": caps["pymupdf"],
         "modules": caps,
     }
-    return _CAPS_CACHE
+
+
+def capabilities_fast() -> dict:
+    """Instant non-blocking check based on installed package directories (used during startup)."""
+    if _CAPS_CACHE is not None:
+        return _CAPS_CACHE
+    modules = ("fontTools", "pymupdf", "numpy", "PIL", "lxml", "pyphen")
+    if FROZEN and runtime_python():
+        search = lib_dirs()
+        caps = {}
+        for m in modules:
+            alt = "fitz" if m == "pymupdf" else m
+            caps[m] = any(
+                os.path.exists(os.path.join(d, m))
+                or os.path.exists(os.path.join(d, alt))
+                or os.path.exists(os.path.join(d, m + ".py"))
+                for d in search
+            )
+        return _pack_caps(caps)
+    return capabilities()
+
+
+def capabilities() -> dict:
+    """Check the runtime that will actually execute skill scripts."""
+    global _CAPS_CACHE
+    if _CAPS_CACHE is not None:
+        return _CAPS_CACHE
+    with _CAPS_LOCK:
+        if _CAPS_CACHE is not None:
+            return _CAPS_CACHE
+        caps = {}
+        if FROZEN and runtime_python():
+            try:
+                proc = subprocess.run(
+                    [python_exe(), "-c", _PROBE],
+                    cwd=EXE_DIR,
+                    env=_env(),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=20,
+                    creationflags=_creation_flags(),
+                )
+                lines = (proc.stdout or "").strip().splitlines()
+                caps = json.loads(lines[-1]) if lines else {}
+            except Exception:
+                caps = {}
+            modules = ("fontTools", "pymupdf", "numpy", "PIL", "lxml", "pyphen")
+            caps = {m: bool(caps.get(m, False)) for m in modules} if caps else {m: False for m in modules}
+        else:
+            bootstrap_libs()
+            for module in ("fontTools", "pymupdf", "numpy", "PIL", "lxml", "pyphen"):
+                try:
+                    __import__(module)
+                    caps[module] = True
+                except Exception:
+                    caps[module] = False
+        _CAPS_CACHE = _pack_caps(caps)
+        return _CAPS_CACHE
 
 
 def _env() -> dict:

@@ -688,11 +688,17 @@ class Store:
         return jid, path
 
     def data_size(self) -> int:
+        now = time.time()
+        cached = getattr(self, "_size_cache", None)
+        if cached and now - cached[0] < 15.0:
+            return cached[1]
         total = 0
-        for base, _dirs, files in os.walk(self.data_dir):
+        for base, dirs, files in os.walk(self.data_dir):
+            dirs[:] = [d for d in dirs if not d.startswith(".webview")]
             for name in files:
                 try:
                     total += os.path.getsize(os.path.join(base, name))
                 except OSError:
                     pass
+        self._size_cache = (now, total)
         return total

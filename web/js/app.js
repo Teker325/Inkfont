@@ -44,10 +44,19 @@
   /* ------------------------------------------------------------------ boot */
   app.boot = async function () {
     bindChrome();
-    try {
-      await refreshState();
-    } catch (err) {
-      showFatal(err);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        await refreshState();
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        await new Promise((r) => setTimeout(r, 350));
+      }
+    }
+    if (lastErr) {
+      showFatal(lastErr);
       return;
     }
     window.addEventListener("hashchange", route);

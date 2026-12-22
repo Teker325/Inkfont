@@ -40,17 +40,29 @@
 
   /* ------------------------------------------------------------------ API */
   const api = {};
-  async function request(method, path, body) {
+  async function request(method, path, body, timeoutMs) {
     const init = { method, headers: {} };
     if (body !== undefined && body !== null) {
       init.headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(body);
     }
+    let ctrl = null;
+    let timer = null;
+    if (timeoutMs && typeof AbortController !== "undefined") {
+      ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    }
     let res;
     try {
       res = await fetch(path, init);
     } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Сервер отвечает слишком долго. Попробуйте повторить.");
+      }
       throw new Error("Сервер не отвечает. Приложение закрыто или перезапускается.");
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     const text = await res.text();
     let data = null;
@@ -64,7 +76,7 @@
     return data;
   }
   api.req = request;
-  api.state = () => request("GET", "/api/state");
+  api.state = () => request("GET", "/api/state", null, 12000);
   api.font = (id) => request("GET", `/api/fonts/${id}`);
   api.glyph = (id, ch) => request("GET", `/api/fonts/${id}/glyph?ch=${encodeURIComponent(ch)}`);
   api.saveGlyph = (id, payload) => request("PUT", `/api/fonts/${id}/glyph`, payload);

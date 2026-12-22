@@ -129,6 +129,25 @@ def main() -> int:
         try:
             import webview  # type: ignore
 
+            # Use a dedicated per-app WebView2 profile directory (with non-private mode)
+            # so startup never deadlocks on a shared temp folder lock or rmtree cleanup.
+            wv_storage = None
+            if os.name == "nt":
+                base_wv = os.path.join(app.store.data_dir, ".webview2")
+                lock_file = os.path.join(base_wv, "EBWebView", "Default", "LOCK")
+                in_use = False
+                if os.path.isfile(lock_file):
+                    try:
+                        with open(lock_file, "a"):
+                            pass
+                    except OSError:
+                        in_use = True
+                if in_use:
+                    wv_storage = os.path.join(app.store.tmp_dir, f"webview2-{os.getpid()}")
+                else:
+                    wv_storage = base_wv
+                os.makedirs(wv_storage, exist_ok=True)
+
             bridge = DesktopApi(app)
             window = webview.create_window(
                 "Inkfont — студия однолинейных шрифтов",
@@ -142,7 +161,11 @@ def main() -> int:
             )
             bridge.window = window
             window.events.closed += lambda: threading.Thread(target=stop, daemon=True).start()
-            webview.start()
+            start_kwargs = {}
+            if wv_storage:
+                start_kwargs["private_mode"] = False
+                start_kwargs["storage_path"] = wv_storage
+            webview.start(**start_kwargs)
             stop()
             return 0
         except Exception as exc:
