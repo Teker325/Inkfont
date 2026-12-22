@@ -260,6 +260,50 @@ class Jobs:
         return self.items.get(jid)
 
 
+# --------------------------------------------------------------------------- update check
+
+
+def parse_version(raw: str) -> tuple[int, ...]:
+    s = str(raw or "").strip().lstrip("vV")
+    nums = [int(p) for p in re.findall(r"\d+", s.split("-", 1)[0])]
+    return tuple(nums) if nums else (0,)
+
+
+def check_github_update(current_version: str, repo: str = store_mod.GITHUB_REPO,
+                        timeout: float = 5.0) -> dict:
+    """Check the latest GitHub release tag without ever raising."""
+    base = {
+        "checked": True,
+        "available": False,
+        "current": current_version,
+        "latest": "",
+        "url": f"https://github.com/{repo}/releases/latest",
+    }
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/releases/latest",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": f"Inkfont/{current_version}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        tag = str(data.get("tag_name") or "").strip()
+        if not tag:
+            return base
+        latest = tag.lstrip("vV")
+        html_url = str(data.get("html_url") or "").strip() or f"https://github.com/{repo}/releases/tag/{tag}"
+        if not html_url.startswith("https://github.com/"):
+            html_url = f"https://github.com/{repo}/releases/latest"
+        base["latest"] = latest
+        base["url"] = html_url
+        base["available"] = parse_version(latest) > parse_version(current_version)
+    except Exception:
+        pass
+    return base
+
+
 # --------------------------------------------------------------------------- app
 
 
@@ -271,17 +315,37 @@ class App:
         self.caps = pipeline.capabilities_fast()
         self._export_lock = threading.Lock()
         self._allowed_exports: dict[str, float] = {}
+        self._update_lock = threading.Lock()
+        self._update_info = {
+            "checked": False,
+            "available": False,
+            "current": store_mod.VERSION,
+            "latest": "",
+            "url": f"https://github.com/{store_mod.GITHUB_REPO}/releases/latest",
+        }
         seeded = self.store.seed_samples()
         if seeded:
             print(f"[inkfont] образцы: {', '.join(m['name'] for m in seeded)}")
         if pipeline.FROZEN:
             threading.Thread(target=self._refresh_caps_bg, daemon=True).start()
+        if not os.environ.get("INKFONT_NO_UPDATE_CHECK"):
+            threading.Thread(target=self._check_update_bg, daemon=True).start()
 
     def _refresh_caps_bg(self) -> None:
         try:
             self.caps = pipeline.capabilities()
         except Exception:
             pass
+
+    def _check_update_bg(self) -> None:
+        time.sleep(1.5)
+        info = check_github_update(store_mod.VERSION)
+        with self._update_lock:
+            self._update_info = info
+
+    def update_info(self) -> dict:
+        with self._update_lock:
+            return dict(self._update_info)
 
     def allow_export_path(self, path: str, ttl: float = 900.0) -> None:
         if not path:
@@ -375,6 +439,8 @@ class App:
         return {
             "app": "Inkfont",
             "version": store_mod.VERSION,
+            "edition": self.store.edition(),
+            "update": self.update_info(),
             "data_dir": self.store.data_dir,
             "capabilities": self.caps,
             "fonts": fonts,
@@ -1004,6 +1070,9 @@ class Handler(BaseHTTPRequestHandler):
         # ---- state
         if path == "/api/state" and method == "GET":
             self.json(app.state())
+            return
+        if path == "/api/update" and method == "GET":
+            self.json({"edition": store.edition(), "update": app.update_info()})
             return
         if path == "/api/health" and method == "GET":
             self.json({"ok": True})

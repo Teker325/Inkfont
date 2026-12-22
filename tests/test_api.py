@@ -34,6 +34,7 @@ class HTTPErrorSimple(Exception):
 class ApiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        os.environ["INKFONT_NO_UPDATE_CHECK"] = "1"
         pipeline.bootstrap_libs()
         cls.tmp = tempfile.TemporaryDirectory()
         cls.app = server.App(cls.tmp.name)
@@ -401,6 +402,17 @@ class ApiTest(unittest.TestCase):
         with self.assertRaises(HTTPErrorSimple) as ctx:
             self.req("POST", f"/api/fonts/{fid}/op", {"op": "slant", "angle": 80})
         self.assertEqual(ctx.exception.code, 400)
+
+    def test_13_update_check_and_edition(self):
+        self.assertGreater(server.parse_version("v1.0.2"), server.parse_version("1.0.1"))
+        self.assertEqual(server.parse_version("v1.0.1"), server.parse_version("1.0.1"))
+        self.assertLess(server.parse_version("1.0.1"), server.parse_version("1.1.0"))
+        st = self.req("GET", "/api/state")
+        self.assertIn(st.get("edition"), ("public", "personal"))
+        self.assertIn("update", st)
+        upd = self.req("GET", "/api/update")
+        self.assertIn(upd.get("edition"), ("public", "personal"))
+        self.assertIn("available", upd.get("update", {}))
 
 
 if __name__ == "__main__":

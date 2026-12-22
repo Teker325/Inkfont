@@ -77,6 +77,7 @@
   }
   api.req = request;
   api.state = () => request("GET", "/api/state", null, 12000);
+  api.update = () => request("GET", "/api/update", null, 8000);
   api.font = (id) => request("GET", `/api/fonts/${id}`);
   api.glyph = (id, ch) => request("GET", `/api/fonts/${id}/glyph?ch=${encodeURIComponent(ch)}`);
   api.saveGlyph = (id, payload) => request("PUT", `/api/fonts/${id}/glyph`, payload);

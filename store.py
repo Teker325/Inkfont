@@ -32,6 +32,7 @@ else:
 SAMPLE_DIR = os.path.join(BUNDLE_DIR, "samples")
 ASSETS_DIR = os.path.join(BUNDLE_DIR, "assets")
 VERSION = "1.0.1"
+GITHUB_REPO = "Teker325/Inkfont"
 MAX_REVISIONS = 14
 
 
@@ -686,6 +687,26 @@ class Store:
         path = self.job_dir(jid)
         os.makedirs(path, exist_ok=True)
         return jid, path
+
+    def edition(self) -> str:
+        """Return 'personal' or 'public' edition."""
+        for base in (APP_DIR, BUNDLE_DIR):
+            marker = os.path.join(base, ".edition")
+            if os.path.isfile(marker):
+                try:
+                    val = open(marker, encoding="utf-8").read().strip().lower()
+                    if val in ("personal", "public"):
+                        return val
+                except OSError:
+                    pass
+        pdir = os.path.join(self.samples_dir, "personal")
+        if os.path.isdir(pdir):
+            try:
+                if any(f.lower().endswith(".svg") for f in os.listdir(pdir)):
+                    return "personal"
+            except OSError:
+                pass
+        return "public"
 
     def data_size(self) -> int:
         now = time.time()

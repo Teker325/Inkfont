@@ -82,6 +82,7 @@ Inkfont $Version - portable (Personal Edition)
 3. Интернет не нужен: Python и зависимости уже внутри runtime\.
 "@
 [IO.File]::WriteAllText((Join-Path $PersonalDir "PORTABLE.txt"), $readme, (New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText((Join-Path $PersonalDir ".edition"), "personal`n", (New-Object Text.UTF8Encoding($false)))
 
 if (-not $NoZip) {
     New-Item -ItemType Directory -Path $DistRoot -Force | Out-Null

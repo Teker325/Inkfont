@@ -38,6 +38,7 @@ if [[ -d "$ROOT/samples/personal/data" ]]; then
   rm -rf "$APP_DIR/data"
   cp -a "$ROOT/samples/personal/data" "$APP_DIR/data"
 fi
+printf 'personal\n' > "$APP_DIR/.edition"
 
 PORTABLE="$ROOT/dist/Inkfont-personal-${VERSION}-linux-x64.tar.gz"
 rm -f "$PORTABLE"

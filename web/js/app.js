@@ -27,6 +27,8 @@
     repair: { result: null, running: false },
     ttf: { upload: null, filename: "", running: false, result: null, family: "" },
     variants: null,
+    updateDismissed: false,
+    updatePollScheduled: false,
   };
   app.state = S;
   app.refresh = refreshState;
@@ -59,6 +61,7 @@
       showFatal(lastErr);
       return;
     }
+    scheduleUpdatePoll();
     window.addEventListener("hashchange", route);
     if (!location.hash) location.hash = "#/library";
     else route();
@@ -77,6 +80,72 @@
     if (S.fid && !S.fonts.some((f) => f.id === S.fid)) S.fid = null;
     if (!S.fid && S.fonts.length) S.fid = S.fonts[0].id;
     updateChrome();
+  }
+
+  function scheduleUpdatePoll() {
+    if (S.updatePollScheduled) return;
+    const upd = S.data && S.data.update;
+    if (upd && upd.checked) return;
+    S.updatePollScheduled = true;
+    const poll = async (left) => {
+      try {
+        const res = await api.update();
+        if (S.data && res && res.update) {
+          S.data.update = res.update;
+          if (res.edition) S.data.edition = res.edition;
+          renderUpdateBar();
+          if (res.update.checked) return;
+        }
+      } catch (_e) { /* silent */ }
+      if (left > 0) setTimeout(() => poll(left - 1), 4000);
+    };
+    setTimeout(() => poll(2), 3000);
+  }
+
+  function renderUpdateBar() {
+    const bar = $("#updateBar");
+    if (!bar) return;
+    const upd = S.data && S.data.update;
+    if (S.updateDismissed || !upd || !upd.available) {
+      bar.hidden = true;
+      return;
+    }
+    const isPersonal = (S.data && S.data.edition) === "personal";
+    const latest = upd.latest || "";
+    if (isPersonal) {
+      bar.innerHTML = `<span class="update-bar-text" title="На GitHub доступна версия v${Ink.attr(latest)}">Версия устарела</span>
+        <button class="update-bar-close" type="button" aria-label="Скрыть" title="Скрыть">×</button>`;
+    } else {
+      bar.innerHTML = `<span class="update-bar-text" title="Вышла версия v${Ink.attr(latest)}">Есть v${esc(latest)}</span>
+        <button class="update-bar-link" type="button">Обновиться</button>
+        <button class="update-bar-close" type="button" aria-label="Скрыть" title="Скрыть">×</button>`;
+      const link = bar.querySelector(".update-bar-link");
+      if (link) link.onclick = () => openUpdateModal(upd);
+    }
+    const close = bar.querySelector(".update-bar-close");
+    if (close) close.onclick = () => { S.updateDismissed = true; bar.hidden = true; };
+    bar.hidden = false;
+  }
+
+  function openUpdateModal(upd) {
+    const latest = upd.latest || "";
+    const current = upd.current || (S.data && S.data.version) || "";
+    const url = upd.url || "https://github.com/Teker325/Inkfont/releases/latest";
+    Ink.openModal(`
+      <button class="icon-btn modal-close" type="button" aria-label="Закрыть">${icon("x")}</button>
+      <h2>Доступна версия v${esc(latest)}</h2>
+      <p>У вас установлена версия <b>${esc(current)}</b>. Новую публичную сборку можно скачать на GitHub.</p>
+      <div class="warn-note" style="margin:12px 0">
+        <b>Важно:</b> профили шрифтов в новую версию нужно будет загружать заново. Перед обновлением сохраните (экспортируйте) нужные шрифты в SVG или ZIP.
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" id="updLater">Позже</button>
+        <a class="btn primary" href="${Ink.attr(url)}" target="_blank" rel="noopener" id="updGo">Открыть GitHub</a>
+      </div>`);
+    const later = $("#updLater");
+    if (later) later.onclick = () => Ink.closeModal(false);
+    const go = $("#updGo");
+    if (go) go.onclick = () => setTimeout(() => Ink.closeModal(false), 150);
   }
 
   function showFatal(err) {
@@ -150,6 +219,7 @@
     if (S.data) {
       $("#appVersion").textContent = S.data.version || "1.0";
       $("#dataSize").textContent = Ink.size(S.data.data_size || 0);
+      renderUpdateBar();
     }
     const active = S.route;
     const isFont = active[0] === "font" && S.fid;
