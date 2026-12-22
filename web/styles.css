@@ -640,6 +640,17 @@ body.dragging .drop-hint, body.dragging .dropzone { border-color: var(--accent);
 .spec-group-meta { font-family: var(--font-mono); font-size: 9.8px; color: var(--faint); white-space: nowrap; }
 .spec-group-sample { font-size: 10.8px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ------------------------------------------------------------------ editor hotkeys */
+.tool-btn.hotkeys-btn { width: auto; padding: 0 9px; gap: 5px; font-size: 11px; color: var(--muted); }
+.tool-btn.hotkeys-btn:hover { color: var(--text); }
+.hotkey-grid { gap: 16px 22px; }
+.hotkey-group h3 { margin: 0 0 8px; font-size: 11.5px; color: var(--accent-2); text-transform: uppercase; letter-spacing: .06em; }
+.hotkey-list { display: flex; flex-direction: column; gap: 6px; }
+.hotkey-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 11.8px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .04); }
+.hotkey-row:last-child { border-bottom: 0; }
+.hotkey-row .kbd { white-space: nowrap; flex: none; }
+.hotkey-row span:last-child { text-align: right; color: var(--text); }
+
 /* ------------------------------------------------------------------ misc */
 .loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 54px; color: var(--muted); font-size: 12px; }
 .skeleton { border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.075), rgba(255,255,255,.04)); background-size: 220% 100%; animation: shimmer 1.4s infinite; }

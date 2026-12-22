@@ -128,6 +128,8 @@
             <div class="tool-sep"></div>
             <button class="tool-btn" id="btnFit" type="button" title="Вписать глиф (F)">${Ink.icon("fit")}</button>
             <button class="tool-btn" id="btnGrid" type="button" title="Сетка">${Ink.icon("grid")}</button>
+            <div class="tool-sep"></div>
+            <button class="tool-btn hotkeys-btn" id="btnHotkeys" type="button" title="Все комбинации клавиш (?)">${Ink.icon("help")}<span>Клавиши</span></button>
             <div class="canvas-zoom">
               <button class="tool-btn" id="btnZoomOut" type="button" title="Уменьшить">${Ink.icon("zoom-out")}</button>
               <span class="zoom-label" id="zoomLabel">100%</span>
@@ -231,6 +233,7 @@
       Ink.qs("#btnGrid", host).classList.toggle("active", S.showGrid);
       draw();
     });
+    Ink.qs("#btnHotkeys", host).addEventListener("click", showHotkeysModal);
     Ink.qs("#btnZoomIn", host).addEventListener("click", () => zoomAt(1.25, S.W / 2, S.H / 2));
     Ink.qs("#btnZoomOut", host).addEventListener("click", () => zoomAt(0.8, S.W / 2, S.H / 2));
     Ink.qs("#btnCloseEditor", host).addEventListener("click", async () => {
@@ -847,6 +850,9 @@
       return;
     }
     if (e.altKey) return;
+    if (e.key === "?" || (e.shiftKey && code === "Slash") || e.key === "F1") {
+      e.preventDefault(); showHotkeysModal(); return;
+    }
     if (e.key === "Delete" || e.key === "Backspace") {
       if ((S.selection || []).length) { e.preventDefault(); deleteSelected(); }
       return;
@@ -905,6 +911,64 @@
       });
       markDirty(); draw(); scheduleSave(500);
     }
+  }
+
+  function showHotkeysModal() {
+    const groups = [
+      ["Инструменты", [
+        ["V", "Выбор и перетаскивание узлов"],
+        ["P", "Нарисовать новый штрих по точкам"],
+        ["Enter", "Завершить текущий штрих (в режиме рисования)"],
+        ["A", "Добавить узел на существующий штрих"],
+        ["L", "Инструмент «Соединить» (два клика по концам)"],
+        ["K", "Разъединить штрих в выбранном узле"],
+      ]],
+      ["Выделение и правка узлов", [
+        ["Shift + клик", "Добавить или убрать узел в выделении"],
+        ["Shift + протяжка", "Рамка выделения нескольких узлов"],
+        ["Ctrl + A", "Выделить все узлы глифа"],
+        ["Стрелки", "Сдвинуть выбранные узлы на 1 юнит"],
+        ["Shift + Стрелки", "Сдвинуть выбранные узлы на 10 юнитов"],
+        ["Del / Backspace", "Удалить выбранные узлы"],
+        ["Esc", "Снять выделение или завершить рисование"],
+      ]],
+      ["Штрихи и история", [
+        ["J", "Соединить два выбранных конца линией"],
+        ["Shift + J", "Сварить два конца без лишнего отрезка"],
+        ["Двойной клик", "Добавить узел на штрих в точке клика"],
+        ["Ctrl + Z", "Отменить последнее действие"],
+        ["Ctrl + Y / Ctrl + Shift + Z", "Вернуть отменённое действие"],
+      ]],
+      ["Холст и навигация", [
+        ["F / 0", "Вписать глиф в окно холста"],
+        ["+ / − / Колесо", "Приблизить или отдалить холст"],
+        ["Пробел + протяжка", "Передвинуть холст (панорамирование)"],
+        ["Средняя кнопка мыши", "Передвинуть холст"],
+        ["Tab / Shift + Tab", "Перейти к следующему / предыдущему глифу"],
+        ["? / F1", "Открыть эту шпаргалку"],
+      ]],
+    ];
+    const blocks = groups.map(([title, rows]) => `
+      <div class="hotkey-group">
+        <h3>${Ink.esc(title)}</h3>
+        <div class="hotkey-list">
+          ${rows.map(([k, desc]) => `
+            <div class="hotkey-row">
+              <span class="kbd">${Ink.esc(k)}</span>
+              <span>${Ink.esc(desc)}</span>
+            </div>`).join("")}
+        </div>
+      </div>`).join("");
+    Ink.openModal(`
+      <button class="icon-btn modal-close" type="button" aria-label="Закрыть">${Ink.icon("x")}</button>
+      <h2>Комбинации клавиш редактора</h2>
+      <p>Буквенные горячие клавиши работают одинаково в английской и русской раскладках.</p>
+      <div class="help-grid hotkey-grid">${blocks}</div>
+      <div class="modal-actions">
+        <button class="btn primary" type="button" id="btnCloseHotkeys">Понятно</button>
+      </div>`, { wide: true });
+    const closeBtn = Ink.qs("#btnCloseHotkeys");
+    if (closeBtn) closeBtn.onclick = () => Ink.closeModal(false);
   }
 
   function deleteSelected() {
