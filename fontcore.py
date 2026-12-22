@@ -1048,6 +1048,40 @@ def scale_to_height(g: Glyph, target: float):
     place_on_baseline(g)
 
 
+def slant_glyph(g: Glyph, angle_deg: float, pivot_y: float = 0.0) -> bool:
+    """Horizontal shear (italic slant) in degrees: positive leans right, negative leans left."""
+    angle_deg = _finite(angle_deg, "angle", -45.0, 45.0)
+    pivot_y = _finite(pivot_y, "pivot_y", -5000.0, 5000.0)
+    k = math.tan(math.radians(angle_deg))
+    if abs(k) < 1e-7 or not g.subpaths:
+        return False
+    changed = False
+    for sp in g.subpaths:
+        if sp.points:
+            sp.points = [(x + (y - pivot_y) * k, y) for x, y in sp.points]
+            changed = True
+    if changed:
+        g.touch()
+    return changed
+
+
+def slant_font(font: Font, angle_deg: float = 10.0,
+               chars: list[str] | None = None) -> dict:
+    """Slant all glyphs in the font (or a specific list of chars) around mid x-height."""
+    angle_deg = _finite(angle_deg, "angle", -45.0, 45.0)
+    pivot_y = (font.x_height or 468.0) / 2.0
+    targets = (
+        [font.glyphs[c] for c in chars if c in font.glyphs]
+        if chars is not None
+        else list(font.glyphs.values())
+    )
+    changed = []
+    for g in targets:
+        if slant_glyph(g, angle_deg, pivot_y=pivot_y):
+            changed.append(g.char)
+    return {"changed": len(changed), "angle": round(angle_deg, 2), "chars": changed[:40]}
+
+
 # ---- simplify (Ramer-Douglas-Peucker)
 
 

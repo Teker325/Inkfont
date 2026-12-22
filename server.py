@@ -475,6 +475,11 @@ class App:
                 font, _finite_float(body.get("bridge"), "bridge", 22.0, 0.0, 1000.0))
         elif op == "fill_dots":
             result = fontcore.fill_dots(font)
+        elif op == "slant":
+            angle = _finite_float(body.get("angle"), "angle", 10.0, -45.0, 45.0)
+            raw_chars = body.get("chars")
+            chars = [str(c) for c in raw_chars] if isinstance(raw_chars, list) and raw_chars else None
+            result = fontcore.slant_font(font, angle, chars)
         elif op == "set_metrics":
             xh = _finite_float(body.get("x_height"), "x_height", font.x_height)
             cap = _finite_float(body.get("cap_height"), "cap_height", font.cap_height)

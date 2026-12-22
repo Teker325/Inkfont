@@ -261,6 +261,29 @@ class FontCoreTest(unittest.TestCase):
         self.assertAlmostEqual(er_out[0], 270.0, places=1)
         self.assertTrue(fontcore._connect_path((0.0, 0.0), (10.0, 1.0), 4.0, 7, prev_ch="Р", cur_ch="а"))
 
+    def test_slant_glyph_and_font(self):
+        f = fontcore.Font(family="SlantTest", x_height=400.0)
+        f.glyphs["I"] = fontcore.Glyph("I", "I", 300.0, [fontcore.SubPath([(100.0, 0.0), (100.0, 400.0)])])
+        f.glyphs["H"] = fontcore.Glyph("H", "H", 400.0, [fontcore.SubPath([(50.0, 0.0), (50.0, 400.0)])])
+        # Slant only "I" by +15 deg around pivot_y = 200
+        res1 = fontcore.slant_font(f, 15.0, chars=["I"])
+        self.assertEqual(res1["changed"], 1)
+        pts_i = f.glyphs["I"].subpaths[0].points
+        self.assertLess(pts_i[0][0], 100.0)
+        self.assertGreater(pts_i[1][0], 100.0)
+        # H untouched
+        self.assertEqual(f.glyphs["H"].subpaths[0].points[1][0], 50.0)
+        # Slanting back by -15 deg restores original coordinates
+        fontcore.slant_font(f, -15.0, chars=["I"])
+        pts_back = f.glyphs["I"].subpaths[0].points
+        self.assertAlmostEqual(pts_back[0][0], 100.0, places=4)
+        self.assertAlmostEqual(pts_back[1][0], 100.0, places=4)
+        # Slant entire font
+        res_all = fontcore.slant_font(f, 12.0)
+        self.assertEqual(res_all["changed"], 2)
+        with self.assertRaises(ValueError):
+            fontcore.slant_font(f, 60.0)
+
 
 if __name__ == "__main__":
     unittest.main()

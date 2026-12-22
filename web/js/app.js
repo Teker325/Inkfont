@@ -539,6 +539,7 @@
               <button class="op-btn" data-op="simplify">${icon("node")} узлы</button>
               <button class="op-btn" data-op="fix">${icon("wrench")} штрихи</button>
               <button class="op-btn" data-op="fill_dots">${icon("sparkles")} точки</button>
+              <button class="op-btn" data-op="slant">${icon("type")} наклон</button>
             </div>
           </div>
         </section>
@@ -710,16 +711,31 @@
       simplify: ["Проредить узлы", "RDP с допуском 12 юнитов: меньше остановок плоттера без видимой потери формы."],
       fix: ["Склеить штрихи", "Поднимет оторванные точки и склеит обрывки штриха — меньше подъёмов пера."],
       fill_dots: ["Залить точки", "Заменит точку-колечко тугой спиралью: перо закрасит её, а не обведёт."],
+      slant: ["Наклонить весь шрифт", "Угол в градусах от −45 до +45. Положительный — наклон вправо (курсив), отрицательный — влево (выпрямление)."],
     };
     const [title, text] = labels[op] || [op, ""];
-    if (["normalize_lowercase", "simplify", "fill_dots"].includes(op)) {
+    const payload = { op };
+    if (op === "slant") {
+      const raw = await Ink.prompt("Наклонить все символы шрифта", "10", {
+        text: text + " Перед правкой сохраняется версия в истории.",
+        label: "Угол наклона, ° (−45 … +45)",
+        action: "Наклонить",
+      });
+      if (raw == null) return;
+      const angle = parseFloat(String(raw).replace(",", "."));
+      if (!Number.isFinite(angle) || angle < -45 || angle > 45 || Math.abs(angle) < 0.1) {
+        Ink.toast("Укажите угол от −45 до +45° (не 0)", "err");
+        return;
+      }
+      payload.angle = angle;
+    } else if (["normalize_lowercase", "simplify", "fill_dots"].includes(op)) {
       const ok = await Ink.confirm(title + "?", text, { label: "Применить" });
       if (!ok) return;
     }
     let dismiss = null;
     try {
       dismiss = Ink.toast("Применяю: " + title.toLowerCase() + "…", "info", 10000);
-      const res = await api.op(fid, { op });
+      const res = await api.op(fid, payload);
       if (dismiss) { dismiss(); dismiss = null; }
       const summary = opSummary(op, res.result);
       Ink.toast(`${title}: ${summary}`, "ok");
@@ -739,6 +755,7 @@
     if (op === "simplify") return `${r.nodes_before} → ${r.nodes_after} узлов (−${r.saved}%)`;
     if (op === "fix") return `${r.strokes_before} → ${r.strokes_after} штрихов`;
     if (op === "fill_dots") return `${r.count} точек`;
+    if (op === "slant") return `${r.changed} глифов (${r.angle > 0 ? "+" : ""}${r.angle}°)`;
     return "готово";
   }
 

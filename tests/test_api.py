@@ -382,6 +382,25 @@ class ApiTest(unittest.TestCase):
         for ch in ("Δ", "Σ", "ρ", "φ", "⇄", "→", "⁰", "²", "⁺", "⁻", "₂", "ₐ", "≈", "≠", "∠", "°", "•"):
             self.assertIn(ch, chars)
 
+    def test_12_slant_font_and_single_glyph_api(self):
+        fid = self._import_sample("slant_api.svg")
+        ch = "А"
+        q = urllib.parse.quote(ch)
+        g_before = self.req("GET", f"/api/fonts/{fid}/glyph?ch={q}")["glyph"]
+        # Slant whole font
+        res = self.req("POST", f"/api/fonts/{fid}/op", {"op": "slant", "angle": 12})
+        self.assertGreater(res["result"]["changed"], 10)
+        self.assertEqual(res["result"]["angle"], 12.0)
+        g_after = self.req("GET", f"/api/fonts/{fid}/glyph?ch={q}")["glyph"]
+        self.assertNotEqual(g_before["subpaths"][0]["points"], g_after["subpaths"][0]["points"])
+        # Slant single glyph back
+        res_one = self.req("POST", f"/api/fonts/{fid}/op", {"op": "slant", "angle": -12, "chars": [ch]})
+        self.assertEqual(res_one["result"]["changed"], 1)
+        # Out-of-range angle rejected with 400
+        with self.assertRaises(HTTPErrorSimple) as ctx:
+            self.req("POST", f"/api/fonts/{fid}/op", {"op": "slant", "angle": 80})
+        self.assertEqual(ctx.exception.code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

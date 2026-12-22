@@ -1326,7 +1326,7 @@
       </div>
 
       <div class="inspector-section">
-        <h4>Сдвиг и масштаб</h4>
+        <h4>Сдвиг, масштаб и наклон</h4>
         <div class="field-grid">
           <input class="input mono" id="edDx" type="number" step="1" value="0" title="сдвиг по X">
           <input class="input mono" id="edDy" type="number" step="1" value="0" title="сдвиг по Y">
@@ -1335,6 +1335,13 @@
         <div class="mini-grid">
           <button class="btn tiny" id="btnShift" type="button">Сдвинуть</button>
           <button class="btn tiny" id="btnScale" type="button">Масштабировать</button>
+        </div>
+        <div class="field-row" style="margin-top:2px">
+          <input class="input mono" id="edSlant" type="number" step="1" min="-45" max="45" value="10" title="угол наклона, ° (+ вправо, − влево)" style="width:62px;flex:none">
+          <span class="unit">°</span>
+          <button class="btn tiny" id="btnSlant" type="button" style="flex:1" title="Наклонить этот символ на заданный угол">Наклонить</button>
+          <button class="btn tiny ghost" id="btnSlantLeft" type="button" title="Наклонить влево на 5°">−5°</button>
+          <button class="btn tiny ghost" id="btnSlantRight" type="button" title="Наклонить вправо на 5°">+5°</button>
         </div>
         <div class="btn-row">
           <button class="btn tiny ghost" id="btnBaseline" type="button" title="Опустить низ на базовую линию">на линию</button>
@@ -1427,6 +1434,24 @@
       S.subpaths.forEach((sp) => sp.points.forEach((p) => { p[0] = cx + (p[0] - cx) * pct; p[1] *= pct; }));
       markDirty(); draw(); renderInspector(); scheduleSave(400);
     };
+    const applySlant = (angleDeg) => {
+      if (!Number.isFinite(angleDeg) || angleDeg < -45 || angleDeg > 45 || Math.abs(angleDeg) < 0.05) {
+        Ink.toast("Укажите угол от −45 до +45°", "err");
+        return;
+      }
+      if (!S.subpaths.length) return;
+      const k = Math.tan(angleDeg * Math.PI / 180);
+      const pivotY = xh / 2;
+      pushUndo();
+      S.subpaths.forEach((sp) => sp.points.forEach((p) => { p[0] = p[0] + (p[1] - pivotY) * k; }));
+      markDirty(); draw(); renderInspector(); scheduleSave(350);
+    };
+    Ink.qs("#btnSlant").onclick = () => {
+      const deg = parseFloat(String(Ink.qs("#edSlant").value || "").replace(",", "."));
+      applySlant(deg);
+    };
+    Ink.qs("#btnSlantLeft").onclick = () => applySlant(-5);
+    Ink.qs("#btnSlantRight").onclick = () => applySlant(5);
     Ink.qs("#btnBaseline").onclick = () => {
       const bb = bboxOf(S.subpaths);
       if (!bb || Math.abs(bb[1]) < 0.5) return;
