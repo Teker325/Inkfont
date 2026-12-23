@@ -146,7 +146,7 @@
               </g>
             </svg>
             <div class="canvas-badge" id="canvasBadge">—</div>
-            <div class="canvas-hint">Shift+клик — добавить узел · Shift+протяжка — рамка · перетаскивание — группа · J — соединить · K — разъединить</div>
+            <div class="canvas-hint" id="canvasHint">${Ink.t("Shift+клик — добавить узел · Shift+протяжка — рамка · перетаскивание — группа · J — соединить · K — разъединить", "Shift+click — toggle node · Shift+drag — marquee · drag — move group · J — join · K — split")}</div>
           </div>
           <div class="canvas-foot">
             <span id="cursorPos">x 0 · y 0</span>
@@ -914,38 +914,39 @@
   }
 
   function showHotkeysModal() {
+    const t = Ink.t;
     const groups = [
-      ["Инструменты", [
-        ["V", "Выбор и перетаскивание узлов"],
-        ["P", "Нарисовать новый штрих по точкам"],
-        ["Enter", "Завершить текущий штрих (в режиме рисования)"],
-        ["A", "Добавить узел на существующий штрих"],
-        ["L", "Инструмент «Соединить» (два клика по концам)"],
-        ["K", "Разъединить штрих в выбранном узле"],
+      [t("Инструменты", "Tools"), [
+        ["V", t("Выбор и перетаскивание узлов", "Select and drag nodes")],
+        ["P", t("Нарисовать новый штрих по точкам", "Draw a new stroke point by point")],
+        ["Enter", t("Завершить текущий штрих (в режиме рисования)", "Finish current stroke (in draw mode)")],
+        ["A", t("Добавить узел на существующий штрих", "Insert a node on an existing stroke")],
+        ["L", t("Инструмент «Соединить» (два клика по концам)", "Join tool (click two endpoints)")],
+        ["K", t("Разъединить штрих в выбранном узле", "Split stroke at selected node")],
       ]],
-      ["Выделение и правка узлов", [
-        ["Shift + клик", "Добавить или убрать узел в выделении"],
-        ["Shift + протяжка", "Рамка выделения нескольких узлов"],
-        ["Ctrl + A", "Выделить все узлы глифа"],
-        ["Стрелки", "Сдвинуть выбранные узлы на 1 юнит"],
-        ["Shift + Стрелки", "Сдвинуть выбранные узлы на 10 юнитов"],
-        ["Del / Backspace", "Удалить выбранные узлы"],
-        ["Esc", "Снять выделение или завершить рисование"],
+      [t("Выделение и правка узлов", "Selection & node editing"), [
+        [t("Shift + клик", "Shift + click"), t("Добавить или убрать узел в выделении", "Add or remove a node from selection")],
+        [t("Shift + протяжка", "Shift + drag"), t("Рамка выделения нескольких узлов", "Marquee-select multiple nodes")],
+        ["Ctrl + A", t("Выделить все узлы глифа", "Select all nodes in glyph")],
+        [t("Стрелки", "Arrow keys"), t("Сдвинуть выбранные узлы на 1 юнит", "Nudge selected nodes by 1 unit")],
+        [t("Shift + Стрелки", "Shift + Arrows"), t("Сдвинуть выбранные узлы на 10 юнитов", "Nudge selected nodes by 10 units")],
+        ["Del / Backspace", t("Удалить выбранные узлы", "Delete selected nodes")],
+        ["Esc", t("Снять выделение или завершить рисование", "Clear selection or finish drawing")],
       ]],
-      ["Штрихи и история", [
-        ["J", "Соединить два выбранных конца линией"],
-        ["Shift + J", "Сварить два конца без лишнего отрезка"],
-        ["Двойной клик", "Добавить узел на штрих в точке клика"],
-        ["Ctrl + Z", "Отменить последнее действие"],
-        ["Ctrl + Y / Ctrl + Shift + Z", "Вернуть отменённое действие"],
+      [t("Штрихи и история", "Strokes & history"), [
+        ["J", t("Соединить два выбранных конца линией", "Join two selected endpoints with a line")],
+        ["Shift + J", t("Сварить два конца без лишнего отрезка", "Weld two endpoints without extra segment")],
+        [t("Двойной клик", "Double-click"), t("Добавить узел на штрих в точке клика", "Insert a node on a stroke")],
+        ["Ctrl + Z", t("Отменить последнее действие", "Undo last action")],
+        ["Ctrl + Y / Ctrl + Shift + Z", t("Вернуть отменённое действие", "Redo undone action")],
       ]],
-      ["Холст и навигация", [
-        ["F / 0", "Вписать глиф в окно холста"],
-        ["+ / − / Колесо", "Приблизить или отдалить холст"],
-        ["Пробел + протяжка", "Передвинуть холст (панорамирование)"],
-        ["Средняя кнопка мыши", "Передвинуть холст"],
-        ["Tab / Shift + Tab", "Перейти к следующему / предыдущему глифу"],
-        ["? / F1", "Открыть эту шпаргалку"],
+      [t("Холст и навигация", "Canvas & navigation"), [
+        ["F / 0", t("Вписать глиф в окно холста", "Fit glyph to canvas")],
+        [t("+ / − / Колесо", "+ / − / Wheel"), t("Приблизить или отдалить холст", "Zoom in or out")],
+        [t("Пробел + протяжка", "Space + drag"), t("Передвинуть холст (панорамирование)", "Pan canvas")],
+        [t("Средняя кнопка мыши", "Middle mouse button"), t("Передвинуть холст", "Pan canvas")],
+        ["Tab / Shift + Tab", t("Перейти к следующему / предыдущему глифу", "Next / previous glyph")],
+        ["? / F1", t("Открыть эту шпаргалку", "Open this cheatsheet")],
       ]],
     ];
     const blocks = groups.map(([title, rows]) => `
@@ -960,16 +961,23 @@
         </div>
       </div>`).join("");
     Ink.openModal(`
-      <button class="icon-btn modal-close" type="button" aria-label="Закрыть">${Ink.icon("x")}</button>
-      <h2>Комбинации клавиш редактора</h2>
-      <p>Буквенные горячие клавиши работают одинаково в английской и русской раскладках.</p>
+      <button class="icon-btn modal-close" type="button" aria-label="${Ink.attr(t("Закрыть", "Close"))}">${Ink.icon("x")}</button>
+      <h2>${t("Комбинации клавиш редактора", "Editor keyboard shortcuts")}</h2>
+      <p>${t("Буквенные горячие клавиши работают одинаково в английской и русской раскладках.", "Letter shortcuts work identically on English and Russian keyboard layouts.")}</p>
       <div class="help-grid hotkey-grid">${blocks}</div>
       <div class="modal-actions">
-        <button class="btn primary" type="button" id="btnCloseHotkeys">Понятно</button>
+        <button class="btn primary" type="button" id="btnCloseHotkeys">${t("Понятно", "Got it")}</button>
       </div>`, { wide: true });
     const closeBtn = Ink.qs("#btnCloseHotkeys");
     if (closeBtn) closeBtn.onclick = () => Ink.closeModal(false);
   }
+
+  E.onLangChanged = async function () {
+    if (!S || !S.host) return;
+    const host = S.host, fid = S.fid, ch = S.char;
+    await flushSave();
+    await E.mount(host, fid, ch);
+  };
 
   function deleteSelected() {
     const nodes = (S.selection || []).slice();

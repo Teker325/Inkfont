@@ -45,6 +45,17 @@
 
   /* ------------------------------------------------------------------ boot */
   app.boot = async function () {
+    if (Ink.applyStaticI18n) Ink.applyStaticI18n();
+    const viewEl = $("#view");
+    if (viewEl && typeof MutationObserver !== "undefined" && Ink.translateDom) {
+      let translating = false;
+      const mo = new MutationObserver(() => {
+        if (translating || !Ink.isEn || !Ink.isEn()) return;
+        translating = true;
+        try { Ink.translateDom(viewEl); } finally { translating = false; }
+      });
+      mo.observe(viewEl, { childList: true, subtree: true });
+    }
     bindChrome();
     let lastErr = null;
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -113,12 +124,12 @@
     const isPersonal = (S.data && S.data.edition) === "personal";
     const latest = upd.latest || "";
     if (isPersonal) {
-      bar.innerHTML = `<span class="update-bar-text" title="На GitHub доступна версия v${Ink.attr(latest)}">Версия устарела</span>
-        <button class="update-bar-close" type="button" aria-label="Скрыть" title="Скрыть">×</button>`;
+      bar.innerHTML = `<span class="update-bar-text" title="${Ink.attr(Ink.t(`На GitHub доступна версия v${latest}`, `v${latest} available on GitHub`))}">${Ink.t("Версия устарела", "Version outdated")}</span>
+        <button class="update-bar-close" type="button" aria-label="${Ink.attr(Ink.t("Скрыть", "Dismiss"))}" title="${Ink.attr(Ink.t("Скрыть", "Dismiss"))}">×</button>`;
     } else {
-      bar.innerHTML = `<span class="update-bar-text" title="Вышла версия v${Ink.attr(latest)}">Есть v${esc(latest)}</span>
-        <button class="update-bar-link" type="button">Обновиться</button>
-        <button class="update-bar-close" type="button" aria-label="Скрыть" title="Скрыть">×</button>`;
+      bar.innerHTML = `<span class="update-bar-text" title="${Ink.attr(Ink.t(`Вышла версия v${latest}`, `v${latest} is available`))}">${Ink.t(`Есть v${esc(latest)}`, `v${esc(latest)} ready`)}</span>
+        <button class="update-bar-link" type="button">${Ink.t("Обновиться", "Update")}</button>
+        <button class="update-bar-close" type="button" aria-label="${Ink.attr(Ink.t("Скрыть", "Dismiss"))}" title="${Ink.attr(Ink.t("Скрыть", "Dismiss"))}">×</button>`;
       const link = bar.querySelector(".update-bar-link");
       if (link) link.onclick = () => openUpdateModal(upd);
     }
@@ -132,15 +143,18 @@
     const current = upd.current || (S.data && S.data.version) || "";
     const url = upd.url || "https://github.com/Teker325/Inkfont/releases/latest";
     Ink.openModal(`
-      <button class="icon-btn modal-close" type="button" aria-label="Закрыть">${icon("x")}</button>
-      <h2>Доступна версия v${esc(latest)}</h2>
-      <p>У вас установлена версия <b>${esc(current)}</b>. Новую публичную сборку можно скачать на GitHub.</p>
+      <button class="icon-btn modal-close" type="button" aria-label="${Ink.attr(Ink.t("Закрыть", "Close"))}">${icon("x")}</button>
+      <h2>${Ink.t(`Доступна версия v${esc(latest)}`, `Version v${esc(latest)} available`)}</h2>
+      <p>${Ink.t(`У вас установлена версия <b>${esc(current)}</b>. Новую публичную сборку можно скачать на GitHub.`, `You are running <b>${esc(current)}</b>. Download the new public release on GitHub.`)}</p>
       <div class="warn-note" style="margin:12px 0">
-        <b>Важно:</b> профили шрифтов в новую версию нужно будет загружать заново. Перед обновлением сохраните (экспортируйте) нужные шрифты в SVG или ZIP.
+        ${Ink.t(
+          "<b>Важно:</b> профили шрифтов в новую версию нужно будет загружать заново. Перед обновлением сохраните (экспортируйте) нужные шрифты в SVG или ZIP.",
+          "<b>Note:</b> font profiles will need to be imported again in the new version. Export your fonts (SVG or ZIP) before updating."
+        )}
       </div>
       <div class="modal-actions">
-        <button class="btn ghost" type="button" id="updLater">Позже</button>
-        <a class="btn primary" href="${Ink.attr(url)}" target="_blank" rel="noopener" id="updGo">Открыть GitHub</a>
+        <button class="btn ghost" type="button" id="updLater">${Ink.t("Позже", "Later")}</button>
+        <a class="btn primary" href="${Ink.attr(url)}" target="_blank" rel="noopener" id="updGo">${Ink.t("Открыть GitHub", "Open GitHub")}</a>
       </div>`);
     const later = $("#updLater");
     if (later) later.onclick = () => Ink.closeModal(false);
@@ -163,6 +177,12 @@
       e.target.value = "";
       if (file) importFont(file);
     });
+    const btnLang = $("#btnLang");
+    if (btnLang) {
+      btnLang.addEventListener("click", () => {
+        if (Ink.setLang) Ink.setLang(Ink.isEn() ? "ru" : "en");
+      });
+    }
     $("#btnData").addEventListener("click", async () => {
       try { await api.reveal(); } catch (err) { Ink.toast(err.message, "err"); }
     });
@@ -247,8 +267,8 @@
       sel.hidden = false;
       $("#selectedThumb").src = `/api/fonts/${meta.id}/preview.svg?t=${encodeURIComponent(meta.updated || "")}`;
       $("#selectedName").textContent = meta.name;
-      const rebuildTag = meta.needs_rebuild ? " · пересборка" : "";
-      $("#selectedSub").textContent = `${meta.stats ? meta.stats.glyphs : "—"} глифов · ${meta.score != null ? meta.score + "%" : ""}${rebuildTag}`;
+      const rebuildTag = meta.needs_rebuild ? Ink.t(" · пересборка", " · rebuild") : "";
+      $("#selectedSub").textContent = `${meta.stats ? meta.stats.glyphs : "—"} ${Ink.t("глифов", "glyphs")} · ${meta.score != null ? meta.score + "%" : ""}${rebuildTag}`;
       const chip = $("#selectedScore");
       chip.textContent = meta.score != null ? meta.score + "%" : "—";
       chip.style.color = Ink.scoreColor(meta.score || 0);
@@ -257,17 +277,31 @@
       sel.hidden = true;
     }
 
-    let crumb = "Обзор";
-    if (active[0] === "library" || !active.length) crumb = "Шрифт-студия";
-    else if (active[0] === "create") crumb = "Из прописей";
-    else if (active[0] === "from-ttf") crumb = "Из TTF";
-    else if (active[0] === "repair") crumb = "Ремонт шрифта";
+    let crumb = Ink.t("Обзор", "Overview");
+    if (active[0] === "library" || !active.length) crumb = Ink.t("Шрифт-студия", "Font Studio");
+    else if (active[0] === "create") crumb = Ink.t("Из прописей", "From specimen");
+    else if (active[0] === "from-ttf") crumb = Ink.t("Из TTF", "From TTF");
+    else if (active[0] === "repair") crumb = Ink.t("Ремонт шрифта", "Repair font");
     else if (active[0] === "font") {
-      const names = { overview: "Обзор", glyphs: "Редактор глифов", variants: "Варианты букв", export: "Экспорт" };
-      crumb = meta ? `${meta.name} · ${names[active[2]] || "Обзор"}` : names[active[2]] || "Шрифт";
+      const names = {
+        overview: Ink.t("Обзор", "Overview"),
+        glyphs: Ink.t("Редактор глифов", "Glyph editor"),
+        variants: Ink.t("Варианты букв", "Letter variants"),
+        export: Ink.t("Экспорт", "Export"),
+      };
+      crumb = meta ? `${meta.name} · ${names[active[2]] || Ink.t("Обзор", "Overview")}` : names[active[2]] || Ink.t("Шрифт", "Font");
     }
     $("#crumbCurrent").textContent = crumb;
   }
+
+  app.onLangChanged = function () {
+    updateChrome();
+    if (S.route[0] === "font" && S.route[2] === "glyphs") {
+      if (Ink.editor && Ink.editor.onLangChanged) Ink.editor.onLangChanged();
+    } else {
+      route();
+    }
+  };
 
   async function importFont(file) {
     if (!/\.svg$/i.test(file.name)) { Ink.toast("Нужен файл SVG-шрифта", "err"); return; }

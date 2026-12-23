@@ -62,30 +62,31 @@
       </span>
       <span class="brand-text">
         <strong>Inkfont</strong>
-        <small>студия однолинейных шрифтов</small>
+        <small data-i18n="single-line font studio">студия однолинейных шрифтов</small>
       </span>
     </a>
 
     <div class="top-mid">
       <button class="crumb" id="btnCrumbLibrary" type="button">
         <svg class="icon"><use href="#i-library"></use></svg>
-        Библиотека
+        <span data-i18n="Library">Библиотека</span>
       </button>
       <svg class="crumb-sep" viewBox="0 0 24 24"><use href="#i-chevron"></use></svg>
       <span class="crumb-current" id="crumbCurrent">Обзор</span>
     </div>
 
     <div class="top-actions">
-      <span class="server-pill" title="Приложение работает локально, данные в папке data">
-        <span class="live-dot"></span><span>локально</span>
+      <span class="server-pill" data-i18n-title="Runs locally; data is stored in the data folder" title="Приложение работает локально, данные в папке data">
+        <span class="live-dot"></span><span data-i18n="local">локально</span>
       </span>
-      <button class="icon-btn" id="btnData" type="button" title="Открыть папку с данными" aria-label="Открыть папку с данными">
+      <button class="lang-btn" id="btnLang" type="button" data-i18n-title="Switch language (RU / EN)" title="Переключить язык (RU / EN)" aria-label="Language">RU</button>
+      <button class="icon-btn" id="btnData" type="button" data-i18n-title="Open data folder" title="Открыть папку с данными" aria-label="Открыть папку с данными">
         <svg class="icon"><use href="#i-folder"></use></svg>
       </button>
-      <button class="icon-btn" id="btnHelp" type="button" title="Как это работает" aria-label="Помощь">
+      <button class="icon-btn" id="btnHelp" type="button" data-i18n-title="How it works" title="Как это работает" aria-label="Помощь">
         <svg class="icon"><use href="#i-help"></use></svg>
       </button>
-      <button class="icon-btn power" id="btnShutdown" type="button" title="Закрыть Inkfont" aria-label="Закрыть приложение">
+      <button class="icon-btn power" id="btnShutdown" type="button" data-i18n-title="Quit Inkfont" title="Закрыть Inkfont" aria-label="Закрыть приложение">
         <svg class="icon"><use href="#i-power"></use></svg>
       </button>
     </div>
@@ -95,35 +96,35 @@
     <aside class="sidebar">
       <button class="new-font-btn" id="btnNewFont" type="button">
         <svg class="icon"><use href="#i-plus"></use></svg>
-        <span>Открыть шрифт</span>
+        <span data-i18n="Open font">Открыть шрифт</span>
       </button>
 
       <nav class="nav" id="nav" aria-label="Разделы">
         <a class="nav-item" href="#/library" data-nav="library">
-          <svg class="icon"><use href="#i-library"></use></svg><span>Библиотека</span>
+          <svg class="icon"><use href="#i-library"></use></svg><span data-i18n="Library">Библиотека</span>
         </a>
         <a class="nav-item" href="#/font" data-nav="overview">
-          <svg class="icon"><use href="#i-eye"></use></svg><span>Обзор шрифта</span>
+          <svg class="icon"><use href="#i-eye"></use></svg><span data-i18n="Font overview">Обзор шрифта</span>
         </a>
         <a class="nav-item" href="#/font" data-nav="glyphs">
-          <svg class="icon"><use href="#i-pen"></use></svg><span>Редактор глифов</span>
+          <svg class="icon"><use href="#i-pen"></use></svg><span data-i18n="Glyph editor">Редактор глифов</span>
         </a>
-        <div class="nav-label">Создание</div>
+        <div class="nav-label" data-i18n="Create">Создание</div>
         <a class="nav-item" href="#/create" data-nav="create">
-          <svg class="icon"><use href="#i-sparkles"></use></svg><span>Из прописей</span>
+          <svg class="icon"><use href="#i-sparkles"></use></svg><span data-i18n="From specimen">Из прописей</span>
         </a>
         <a class="nav-item" href="#/from-ttf" data-nav="fromttf">
-          <svg class="icon"><use href="#i-type"></use></svg><span>Из TTF</span>
+          <svg class="icon"><use href="#i-type"></use></svg><span data-i18n="From TTF">Из TTF</span>
         </a>
         <a class="nav-item" href="#/repair" data-nav="repair">
-          <svg class="icon"><use href="#i-wrench"></use></svg><span>Ремонт шрифта</span>
+          <svg class="icon"><use href="#i-wrench"></use></svg><span data-i18n="Repair font">Ремонт шрифта</span>
         </a>
-        <div class="nav-label">Шрифт</div>
+        <div class="nav-label" data-i18n="Font">Шрифт</div>
         <a class="nav-item" href="#/font" data-nav="variants">
-          <svg class="icon"><use href="#i-layers"></use></svg><span>Варианты букв</span>
+          <svg class="icon"><use href="#i-layers"></use></svg><span data-i18n="Letter variants">Варианты букв</span>
         </a>
         <a class="nav-item" href="#/font" data-nav="export">
-          <svg class="icon"><use href="#i-download"></use></svg><span>Экспорт</span>
+          <svg class="icon"><use href="#i-download"></use></svg><span data-i18n="Export">Экспорт</span>
         </a>
       </nav>
 
@@ -154,6 +155,7 @@
 <div id="modalRoot" class="modal-root"></div>
 <input type="file" id="globalFontInput" accept=".svg,image/svg+xml" hidden>
 
+<script src="/static/js/i18n.js"></script>
 <script src="/static/js/api.js"></script>
 <script src="/static/js/editor.js"></script>
 <script src="/static/js/app.js"></script>

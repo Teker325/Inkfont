@@ -673,6 +673,16 @@ body.dragging .drop-hint, body.dragging .dropzone { border-color: var(--accent);
 }
 .update-bar-close:hover { opacity: 1; color: var(--text); }
 
+/* ------------------------------------------------------------------ language switch */
+.lang-btn {
+  height: 30px; min-width: 36px; padding: 0 8px; border-radius: 8px;
+  border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .03);
+  color: var(--muted); font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+}
+.lang-btn:hover { border-color: var(--line); color: var(--text); background: rgba(255, 255, 255, .06); }
+.lang-btn.is-en { border-color: rgba(108, 179, 255, .38); color: var(--accent-2); background: rgba(108, 179, 255, .08); }
+
 /* ------------------------------------------------------------------ misc */
 .loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 54px; color: var(--muted); font-size: 12px; }
 .skeleton { border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.075), rgba(255,255,255,.04)); background-size: 220% 100%; animation: shimmer 1.4s infinite; }

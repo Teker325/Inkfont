@@ -21,19 +21,20 @@
   Ink.fmt = (n, digits) => {
     if (n == null || isNaN(n)) return "—";
     const d = digits == null ? (Math.abs(n) >= 100 ? 0 : 1) : digits;
-    return Number(n).toLocaleString("ru-RU", { maximumFractionDigits: d });
+    return Number(n).toLocaleString(Ink.isEn && Ink.isEn() ? "en-US" : "ru-RU", { maximumFractionDigits: d });
   };
   Ink.date = (iso) => {
     if (!iso) return "—";
     const d = new Date(iso);
     if (isNaN(d)) return "—";
-    return d.toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleString(Ink.isEn && Ink.isEn() ? "en-US" : "ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
   };
   Ink.size = (bytes) => {
-    if (!bytes) return "0 КБ";
-    if (bytes > 1024 * 1024 * 1024) return (bytes / 1024 / 1024 / 1024).toFixed(1) + " ГБ";
-    if (bytes > 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + " МБ";
-    return Math.max(1, Math.round(bytes / 1024)) + " КБ";
+    const en = Ink.isEn && Ink.isEn();
+    if (!bytes) return en ? "0 KB" : "0 КБ";
+    if (bytes > 1024 * 1024 * 1024) return (bytes / 1024 / 1024 / 1024).toFixed(1) + (en ? " GB" : " ГБ");
+    if (bytes > 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + (en ? " MB" : " МБ");
+    return Math.max(1, Math.round(bytes / 1024)) + (en ? " KB" : " КБ");
   };
   Ink.scoreClass = (score) => (score >= 85 ? "" : score >= 65 ? "mid" : "low");
   Ink.scoreColor = (score) => (score >= 85 ? "var(--green)" : score >= 65 ? "var(--amber)" : "var(--red)");
@@ -134,7 +135,8 @@
     if (!root) return () => {};
     const kind = type || "info";
     const icons = { ok: "check", err: "alert", info: "info" };
-    const node = Ink.el(`<div class="toast ${kind}">${Ink.icon(icons[kind] || "info")}<div class="grow">${Ink.esc(message)}</div></div>`);
+    const text = Ink.tr ? Ink.tr(message) : message;
+    const node = Ink.el(`<div class="toast ${kind}">${Ink.icon(icons[kind] || "info")}<div class="grow">${Ink.esc(text)}</div></div>`);
     root.appendChild(node);
     let closed = false;
     const kill = () => {
@@ -171,6 +173,7 @@
     const wide = opts && opts.wide ? " wide" : "";
     root.innerHTML = `<div class="modal-backdrop"></div><div class="modal${wide}" role="dialog" aria-modal="true">${html}</div>`;
     root.classList.add("open");
+    if (Ink.translateDom) Ink.translateDom(root);
     const close = root.querySelector(".modal-close");
     if (close) close.addEventListener("click", () => Ink.closeModal(true));
     root.querySelector(".modal-backdrop").addEventListener("click", () => Ink.closeModal(true));
